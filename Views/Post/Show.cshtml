@@ -40,6 +40,8 @@
     }
 
     var sampleVariant = Model.Post.MediaAsset.GetFilePath("/images", MediaAssetVariantType.Sample);
+    var originalPath = Model.Post.MediaAsset.GetFilePath("/images", MediaAssetVariantType.Original).Path;
+    var originalDownloadFilename = $"{Model.Post.MediaAsset.Md5}.{Model.Post.MediaAsset.FileType}";
 }
 
 <div id="post-view">
@@ -84,7 +86,7 @@
         <div id="post-options">
             <h3>Options</h3>
             <ul>
-                <li><a href="@Model.Post.MediaAsset.GetFilePath("/images", MediaAssetVariantType.Original)" download="@(Model.Post.MediaAsset.Md5).@Model.Post.MediaAsset.FileType">Download</a></li>
+                <li><a href="@originalPath" download="@originalDownloadFilename">Download</a></li>
             </ul>
         </div>
     </div>
@@ -126,6 +128,12 @@
                         <div class="thumbnail-small"><partial name="_PostThumbnail" model="sibling"/></div>
                     }
                 </div>
+            </div>
+        }
+        
+        @if (sampleVariant.EffectiveVariantType == MediaAssetVariantType.Sample) {
+            <div id="sample-notice" class="post-notice">
+                This image has been resized. <a href="@originalPath">View original</a>
             </div>
         }
 

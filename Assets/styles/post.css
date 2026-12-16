@@ -42,6 +42,15 @@
     background-color: #a6ffbe;
 }
 
+#sample-notice {
+    background-color: #c3ddff;    
+}
+
+#pool-notice {
+    border: 1px solid grey;
+    text-align: center;
+}
+
 .thumbnail-small img {
     max-width: 180px;
     max-height: 180px;
@@ -49,11 +58,6 @@
 
 .thumbnail-row div {
     display: inline-block;
-}
-
-#pool-notice {
-    border: 1px solid grey;
-    text-align: center;
 }
 
 #artist-commentary {
