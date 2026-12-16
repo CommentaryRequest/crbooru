@@ -54,19 +54,29 @@ a:hover {
 
 .post-list .post-thumbnail {
     display: grid;
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-    min-width: 0;
     aspect-ratio: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.post-list .post-thumbnail > a {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    justify-content: center;
+    align-items: center;
     overflow: hidden;
 }
 
 .post-list .post-thumbnail img {
     box-sizing: border-box;
+    display: block;
     width: auto;
     height: auto;
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
+    flex-shrink: 1;
 }
 
 .user-member {
