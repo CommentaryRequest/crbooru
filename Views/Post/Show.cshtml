@@ -96,7 +96,26 @@
             <div id="pool-notice" class="post-notice">
                 <ul>
                     @foreach (var pool in Model.Pools) {
-                        <li><a asp-controller="Pool" asp-action="Show" asp-route-id="@pool.Id">Pool: @pool.Name</a></li>
+                        <li class="pool-notice-item">
+                            @{
+                                var previousPost = pool.PreviousPostId(Model.Post.Id);
+                                if (previousPost != null) {
+                                    <a asp-controller="Post" asp-action="Show" asp-route-id="@previousPost">&lt;
+                                        Prev</a>
+                                } else {
+                                    <text>&lt; Prev</text>
+                                }
+                            }
+                            <a asp-controller="Pool" asp-action="Show" asp-route-id="@pool.Id">Pool: @pool.Name</a>
+                            @{
+                                var nextPost = pool.NextPostId(Model.Post.Id);
+                                if (nextPost != null) {
+                                    <a asp-controller="Post" asp-action="Show" asp-route-id="@nextPost">Next &gt;</a>
+                                } else {
+                                    <text>Next &gt;</text>
+                                }
+                            }
+                        </li>
                     }
                 </ul>
             </div>

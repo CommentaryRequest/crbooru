@@ -48,7 +48,6 @@
 
 #pool-notice {
     border: 1px solid grey;
-    text-align: center;
 }
 
 .thumbnail-row div {
@@ -80,4 +79,10 @@
     border: 1px solid lightgrey;
     border-radius: 3px;
     padding: 0.05rem;
+}
+
+.pool-notice-item {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
 }
