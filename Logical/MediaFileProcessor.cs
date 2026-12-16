@@ -42,9 +42,6 @@ public static class MediaFileProcessor
 
         MediaAsset mediaAsset = new(md5Hash, pixelHash, extension, fileStream.Length, width, height);
 
-        // Generate thumbnail and sample image
-        using var thumbnail = image.ThumbnailImage(360, 360);
-        using var sample = image.ThumbnailImage(850);
 
         // Compute paths and create required dirs
         string originalPath = mediaAsset.GetFilePath(imagesRoot, MediaAssetVariantType.Original);
@@ -54,13 +51,23 @@ public static class MediaFileProcessor
         string sampleDir = Path.GetDirectoryName(samplePath)!;
         string thumbnailDir = Path.GetDirectoryName(thumbnailPath)!;
         Directory.CreateDirectory(originalDir);
-        Directory.CreateDirectory(sampleDir);
-        Directory.CreateDirectory(thumbnailDir);
-
-        // Save the images
+        
+        // Save the original image
         image.WriteToFile(originalPath);
-        sample.WriteToFile(samplePath);
-        thumbnail.WriteToFile(thumbnailPath);
+        
+        // Generate and save thumbnail and sample image if needed
+        
+        if (mediaAsset.HasThumbnail()) {
+            using var thumbnail = image.ThumbnailImage(360, 360);
+            Directory.CreateDirectory(thumbnailDir);
+            thumbnail.WriteToFile(thumbnailPath);
+        }
+
+        if (mediaAsset.HasSample()) {
+            using var sample = image.ThumbnailImage(850);
+            Directory.CreateDirectory(sampleDir);
+            sample.WriteToFile(samplePath);
+        }
 
         return mediaAsset;
     }

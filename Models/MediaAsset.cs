@@ -33,8 +33,18 @@ public class MediaAsset
         Height = height;
     }
 
+    public bool HasThumbnail() => Width > 360 || Height > 360;
+    public bool HasSample() => Width > 850 || Height > 850;
+
     public string GetFilePath(string basePath, MediaAssetVariantType variant)
     {
+        if (
+            (variant == MediaAssetVariantType.Sample && !HasSample()) ||
+            (variant == MediaAssetVariantType.Thumbnail && !HasThumbnail())
+        ) {
+            variant = MediaAssetVariantType.Original;
+        }
+        
         string variantDir = variant switch
         {
             MediaAssetVariantType.Original => "original",
