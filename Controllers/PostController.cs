@@ -15,15 +15,17 @@ public class PostController : Controller
     private readonly UserService _users;
     private readonly UploadService _uploads;
     private readonly MediaAssetService _mediaAssets;
+    private readonly UploadMediaAssetService _uploadMediaAssets;
     private readonly PoolPostService _poolPosts;
     private readonly ArtistCommentaryService _commentaries;
 
-    public PostController(PostService service, UserService users, UploadService uploads, MediaAssetService mediaAssets, PoolPostService poolPosts, ArtistCommentaryService commentaries)
+    public PostController(PostService service, UserService users, UploadService uploads, MediaAssetService mediaAssets, UploadMediaAssetService uploadMediaAssets, PoolPostService poolPosts, ArtistCommentaryService commentaries)
     {
         _service = service;
         _users = users;
         _uploads = uploads;
         _mediaAssets = mediaAssets;
+        _uploadMediaAssets = uploadMediaAssets;
         _poolPosts = poolPosts;
         _commentaries = commentaries;
     }
@@ -96,20 +98,20 @@ public class PostController : Controller
         // Check if the upload exists and the user can access it
         var upload = await _uploads.Get(model.UploadId);
         if (upload == null) {
-            return BadRequest();
+            return BadRequest($"Upload {model.UploadId} does not exist");
         }
         if (!currentUser.IsAdmin() && upload.Uploader.Id != currentUser.Id) {
             return Unauthorized();
         }
 
         // Check if the asset exists
-        var mediaAsset = await _mediaAssets.Get(model.MediaAssetId);
-        if (mediaAsset == null) {
-            return BadRequest();
+        var uma = await _uploadMediaAssets.Get(model.UploadMediaAssetId);
+        if (uma == null) {
+            return BadRequest($"Upload media asset {model.UploadMediaAssetId} does not exist");
         }
-        
+
         // Check if this asset has already been uploaded
-        var existingPost = await _service.ByMediaAsset(mediaAsset.Id);
+        var existingPost = await _service.ByMediaAsset(uma.MediaAssetId);
         if (existingPost != null) {
             TempData["Information"] = $"Duplicate of post #{existingPost.Id}";
             return RedirectToAction("Show", new { id = existingPost.Id });

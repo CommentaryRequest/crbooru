@@ -34,7 +34,7 @@ public class PostQueryTests
         await mediaAssets.AddAsync(asset);
 
         return await posts.CreateAsync(uploader, new PostFormModel {
-            MediaAssetId = asset.Id,
+            UploadMediaAssetId = asset.Id,
             Rating = rating,
             Source = source,
             TagString = tags,

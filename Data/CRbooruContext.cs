@@ -27,10 +27,21 @@ public class CRbooruContext : DbContext
             .HasForeignKey(p => p.ParentId);
 
         modelBuilder.Entity<Upload>()
-            .HasMany(u => u.MediaAssets)
-            .WithMany()
-            .UsingEntity(j => j.ToTable("UploadMediaAssets"));
+            .ToTable("Uploads");
 
+        modelBuilder.Entity<UploadMediaAsset>()
+            .HasOne(uma => uma.Upload)
+            .WithMany(u => u.UploadMediaAssets)
+            .HasForeignKey(uma => uma.UploadId);
+
+        modelBuilder.Entity<UploadMediaAsset>()
+            .HasOne(uma => uma.MediaAsset)
+            .WithMany()
+            .HasForeignKey(uma => uma.MediaAssetId);
+
+        modelBuilder.Entity<UploadMediaAsset>()
+            .ToTable("UploadMediaAssets");
+        
         modelBuilder.Entity<PostVersion>()
             .HasOne(v => v.User)
             .WithMany()
@@ -88,6 +99,7 @@ public class CRbooruContext : DbContext
     public DbSet<Tag> Tags { get; set; }
     public DbSet<Post> Posts { get; set; }
     public DbSet<Upload> Uploads { get; set; }
+    public DbSet<UploadMediaAsset> UploadMediaAssets { get; set; }
     public DbSet<PostVersion> PostVersions { get; set; }
     public DbSet<Pool> Pools { get; set; }
     public DbSet<PoolPost> PoolPosts { get; set; }

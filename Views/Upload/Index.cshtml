@@ -1,0 +1,16 @@
+@model CRbooru.Models.ViewModels.UploadListViewModel
+@{
+    ViewData["Title"] = "Uploads";
+}
+
+<h1>Uploads</h1>
+
+<div class="post-list">
+    @foreach (var upload in Model.Uploads) {
+        <a asp-controller="Upload" asp-action="Show" asp-route-id="@upload.Id" class="post-thumbnail">
+            <partial name="_MediaAssetThumbnail" model="upload.UploadMediaAssets[0].MediaAsset" />
+        </a>
+    }
+</div>
+
+<partial name="_Paginator" model="Model" />

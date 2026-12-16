@@ -30,7 +30,7 @@ public class PostTests
         await users.Add(user);
 
         var formModel = new PostFormModel {
-            MediaAssetId = asset.Id,
+            UploadMediaAssetId = asset.Id,
             Source = "https://example.com",
             Rating = PostRating.General,
             TagString = "art:bkub copy:touhou char:cirno 1girl solo meta:highres"
@@ -56,7 +56,7 @@ public class PostTests
         await users.Add(user);
 
         var formModel = new PostFormModel {
-            MediaAssetId = 1,
+            UploadMediaAssetId = 1,
             Rating = PostRating.General,
             TagString = "1girl"
         };
@@ -79,7 +79,7 @@ public class PostTests
         await mediaAssets.AddAsync(asset);
 
         var formModel = new PostFormModel {
-            MediaAssetId = asset.Id,
+            UploadMediaAssetId = asset.Id,
             Rating = PostRating.General,
             TagString = "1girl",
             Parent = 20
@@ -108,14 +108,14 @@ public class PostTests
         await mediaAssets.AddAsync(asset2);
 
         var createForm = new PostFormModel {
-            MediaAssetId = asset1.Id,
+            UploadMediaAssetId = asset1.Id,
             Rating = PostRating.General,
             TagString = "copy:touhou"
         };
         var post1 = await posts.CreateAsync(user, createForm);
 
         createForm = new PostFormModel {
-            MediaAssetId = asset2.Id,
+            UploadMediaAssetId = asset2.Id,
             Rating = PostRating.Sensitive,
             TagString = "copy:original",
             Parent = post1.Id
@@ -186,14 +186,14 @@ public class PostTests
         await mediaAssets.AddAsync(asset2);
 
         var createForm = new PostFormModel {
-            MediaAssetId = asset1.Id,
+            UploadMediaAssetId = asset1.Id,
             Rating = PostRating.General,
             TagString = "copy:touhou"
         };
         var post1 = await posts.CreateAsync(user, createForm);
 
         createForm = new PostFormModel {
-            MediaAssetId = asset2.Id,
+            UploadMediaAssetId = asset2.Id,
             Rating = PostRating.General,
             TagString = "copy:original",
             Parent = post1.Id
@@ -230,7 +230,7 @@ public class PostTests
         await mediaAssets.AddAsync(asset);
 
         var createForm = new PostFormModel {
-            MediaAssetId = asset.Id,
+            UploadMediaAssetId = asset.Id,
             Rating = PostRating.General,
             TagString = "1girl"
         };
@@ -267,7 +267,7 @@ public class PostTests
         await mediaAssets.AddAsync(asset);
 
         var createForm = new PostFormModel {
-            MediaAssetId = asset.Id,
+            UploadMediaAssetId = asset.Id,
             Rating = PostRating.General,
             TagString = "1girl"
         };

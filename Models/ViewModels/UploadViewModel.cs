@@ -3,11 +3,11 @@ namespace CRbooru.Models.ViewModels;
 public class UploadViewModel
 {
     public Upload Upload { get; set; }
-    public MediaAsset? MediaAsset { get; set; }
+    public UploadMediaAsset? UploadMediaAsset { get; set; }
 
-    public UploadViewModel(Upload upload, MediaAsset? mediaAsset)
+    public UploadViewModel(Upload upload, UploadMediaAsset? uploadMediaAsset)
     {
         Upload = upload;
-        MediaAsset = mediaAsset;
+        UploadMediaAsset = uploadMediaAsset;
     }
 }

@@ -15,16 +15,16 @@
     <p>This upload is still processing...</p>
 } else if (Model.Upload.Status == UploadStatus.Error) {
     <p>Upload failed: @Model.Upload.StatusMessage</p>
-} else if (Model.MediaAsset != null) {
+} else if (Model.UploadMediaAsset != null) {
 <div id="upload-view">
     <div id="upload-image">
-        <img src="@Model.MediaAsset.GetFilePath("/images", MediaAssetVariantType.Original).Path">
+        <img src="@Model.UploadMediaAsset.MediaAsset.GetFilePath("/images", MediaAssetVariantType.Original).Path">
         <br>
-        <a asp-controller="MediaAsset" asp-action="Show" asp-route-id="@Model.MediaAsset.Id">@Html.MediaAssetSize(Model.MediaAsset)</a>
+        <a asp-controller="MediaAsset" asp-action="Show" asp-route-id="@Model.UploadMediaAsset.Id">@Html.MediaAssetSize(Model.UploadMediaAsset.MediaAsset)</a>
     </div>
     <div id="upload-tags">
         <form asp-controller="Post" asp-action="Create" method="post">
-            <input type="hidden" name="mediaassetid" value="@Model.MediaAsset.Id">
+            <input type="hidden" name="uploadmediaassetid" value="@Model.UploadMediaAsset.Id">
             <input type="hidden" name="uploadid" value="@Model.Upload.Id">
             <partial name="_PostFields" model="formModel" />
             <details>

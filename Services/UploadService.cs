@@ -15,10 +15,20 @@ public class UploadService
         _assets = assets;
     }
 
+    public IQueryable<Upload> Query()
+    {
+        return _context.Uploads
+            .Include(u => u.UploadMediaAssets)
+                .ThenInclude(u => u.MediaAsset)
+            .Include(u => u.Uploader)
+            .OrderByDescending(u => u.Id);
+    }
+
     public Task<Upload?> Get(int id)
     {
         return _context.Uploads
-            .Include(u => u.MediaAssets)
+            .Include(u => u.UploadMediaAssets)
+                .ThenInclude(u => u.MediaAsset)
             .FirstOrDefaultAsync(u => u.Id == id);
     }
 
@@ -27,7 +37,7 @@ public class UploadService
         var upload = new Upload {
             Uploader = uploader,
             Status = UploadStatus.Pending,
-            MediaAssets = new()
+            UploadMediaAssets = new()
         };
 
         _context.Uploads.Add(upload);
@@ -36,7 +46,10 @@ public class UploadService
         try {
             foreach (var file in files) {
                 var mediaAsset = await _assets.CreateFromFile(file);
-                upload.MediaAssets.Add(mediaAsset);
+                upload.UploadMediaAssets.Add(new UploadMediaAsset {
+                    UploadId = upload.Id,
+                    MediaAssetId = mediaAsset.Id
+                });
             }
             upload.Status = UploadStatus.Success;
         } catch (Exception exc) {

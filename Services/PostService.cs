@@ -12,16 +12,16 @@ public record TagDiff(string[]? Added, string[]? Removed);
 public class PostService
 {
     private readonly CRbooruContext _context;
-    private readonly MediaAssetService _mediaAssets;
+    private readonly UploadMediaAssetService _uploadMediaAssets;
     private readonly PostVersionService _versions;
     private readonly PostUpdateService _postUpdate;
     private readonly PoolUpdateService _poolUpdate;
     private readonly UserService _users;
 
-    public PostService(CRbooruContext context, MediaAssetService mediaAssets, PostVersionService versions, PostUpdateService postUpdate, PoolUpdateService poolUpdate, UserService users)
+    public PostService(CRbooruContext context, UploadMediaAssetService uploadMediaAssets, PostVersionService versions, PostUpdateService postUpdate, PoolUpdateService poolUpdate, UserService users)
     {
         _context = context;
-        _mediaAssets = mediaAssets;
+        _uploadMediaAssets = uploadMediaAssets;
         _versions = versions;
         _postUpdate = postUpdate;
         _poolUpdate = poolUpdate;
@@ -233,10 +233,12 @@ public class PostService
 
     public async Task<Post> CreateAsync(User uploader, PostFormModel form)
     {
-        var mediaAsset = await _mediaAssets.Get(form.MediaAssetId);
-        if (mediaAsset == null) {
-            throw new ArgumentException($"Media asset #{form.MediaAssetId} not found");
+        var uma = await _uploadMediaAssets.Get(form.UploadMediaAssetId);
+        if (uma == null) {
+            throw new ArgumentException($"Upload media asset #{form.UploadMediaAssetId} not found");
         }
+
+        var mediaAsset = uma.MediaAsset;
         
         if (form.Parent != null) {
             var parentPost = await Get((int)form.Parent);

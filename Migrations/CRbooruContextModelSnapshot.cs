@@ -386,7 +386,30 @@ namespace CRbooru.Migrations
 
                     b.HasIndex("UploaderId");
 
-                    b.ToTable("Uploads");
+                    b.ToTable("Uploads", (string)null);
+                });
+
+            modelBuilder.Entity("CRbooru.Models.UploadMediaAsset", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("MediaAssetId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UploadId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MediaAssetId");
+
+                    b.HasIndex("UploadId");
+
+                    b.ToTable("UploadMediaAssets", (string)null);
                 });
 
             modelBuilder.Entity("CRbooru.Models.User", b =>
@@ -417,21 +440,6 @@ namespace CRbooru.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
-                });
-
-            modelBuilder.Entity("MediaAssetUpload", b =>
-                {
-                    b.Property<int>("MediaAssetsId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("UploadId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("MediaAssetsId", "UploadId");
-
-                    b.HasIndex("UploadId");
-
-                    b.ToTable("UploadMediaAssets", (string)null);
                 });
 
             modelBuilder.Entity("PostTag", b =>
@@ -587,19 +595,23 @@ namespace CRbooru.Migrations
                     b.Navigation("Uploader");
                 });
 
-            modelBuilder.Entity("MediaAssetUpload", b =>
+            modelBuilder.Entity("CRbooru.Models.UploadMediaAsset", b =>
                 {
-                    b.HasOne("CRbooru.Models.MediaAsset", null)
+                    b.HasOne("CRbooru.Models.MediaAsset", "MediaAsset")
                         .WithMany()
-                        .HasForeignKey("MediaAssetsId")
+                        .HasForeignKey("MediaAssetId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("CRbooru.Models.Upload", null)
-                        .WithMany()
+                    b.HasOne("CRbooru.Models.Upload", "Upload")
+                        .WithMany("UploadMediaAssets")
                         .HasForeignKey("UploadId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("MediaAsset");
+
+                    b.Navigation("Upload");
                 });
 
             modelBuilder.Entity("PostTag", b =>
@@ -622,6 +634,11 @@ namespace CRbooru.Migrations
                     b.Navigation("Children");
 
                     b.Navigation("Commentary");
+                });
+
+            modelBuilder.Entity("CRbooru.Models.Upload", b =>
+                {
+                    b.Navigation("UploadMediaAssets");
                 });
 #pragma warning restore 612, 618
         }
