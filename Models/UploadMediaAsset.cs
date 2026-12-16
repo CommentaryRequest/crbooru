@@ -9,4 +9,6 @@ public class UploadMediaAsset
     
     public int MediaAssetId { get; set; }
     public MediaAsset MediaAsset { get; set; } = null!;
+    
+    public string? Source { get; set; }
 }

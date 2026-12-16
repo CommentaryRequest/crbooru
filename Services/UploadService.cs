@@ -48,7 +48,8 @@ public class UploadService
                 var mediaAsset = await _assets.CreateFromFile(file);
                 upload.UploadMediaAssets.Add(new UploadMediaAsset {
                     UploadId = upload.Id,
-                    MediaAssetId = mediaAsset.Id
+                    MediaAssetId = mediaAsset.Id,
+                    Source = $"file://{file.FileName}"
                 });
             }
             upload.Status = UploadStatus.Success;

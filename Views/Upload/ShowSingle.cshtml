@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "Upload";
     var formModel = new PostFormModel {
-        Source = "",
+        Source = Model.UploadMediaAsset?.Source,
         Rating = PostRating.General,
         TagString = ""
     };

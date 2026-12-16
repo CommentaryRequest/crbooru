@@ -400,6 +400,9 @@ namespace CRbooru.Migrations
                     b.Property<int>("MediaAssetId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Source")
+                        .HasColumnType("text");
+
                     b.Property<int>("UploadId")
                         .HasColumnType("integer");
 
