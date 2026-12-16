@@ -1,0 +1,65 @@
+@model CRbooru.Models.ViewModels.ArtistCommentaryVersionListViewModel
+@{
+    ViewData["Title"] = "Artist Commentary Versions";
+
+    void RenderChange(string changeName, string? changedValue, bool changed, bool first)
+    {
+        if (!changed) {
+            return;
+        }
+
+        <span>
+            @if (changedValue == null) {
+                <b>
+                    @if (first) {
+                        <text>No @changeName</text>
+                    } else {
+                        <text>Removed @changeName</text>
+                    }
+                </b>
+            } else {
+                <text><b>New @changeName</b>: @changedValue</text>
+            }
+        </span><br>
+    }
+}
+
+@if (Model.Updater != null) {
+    <h1>Artist Commentary History: <partial name="_UserLink" model="Model.Updater" /></h1>
+} else if (Model.PostId != null) {
+    <h1>Artist Commentary History: <a asp-controller="Post" asp-action="Show" asp-route-id="@Model.PostId">post #@Model.PostId</a></h1>
+} else {
+    <h1>Artist Commentary History</h1>
+}
+
+<table class="striped">
+    <tr>
+        <th>Post</th>
+        <th>Changes</th>
+        <th>Updater</th>
+        <th>Date</th>
+    </tr>
+    @for (var i = 0; i < Model.ArtistCommentaryVersions.Count; i++) {
+        var version = Model.ArtistCommentaryVersions[i];
+        var first = i == 0;
+        <tr>
+            <td><partial name="_PostThumbnail" model="version.ArtistCommentary.Post" /></td>
+            <td>
+                @{
+                    RenderChange("original title", version.NewOriginalTitle, version.OriginalTitleChanged, first);
+                    RenderChange("original description", version.NewOriginalDescription, version.OriginalDescriptionChanged, first);
+                    RenderChange("translated title", version.NewTranslatedTitle, version.TranslatedTitleChanged, first);
+                    RenderChange("translated description", version.NewTranslatedDescription, version.TranslatedDescriptionChanged, first);
+                }
+            </td>
+            <td>
+                <partial name="_UserLink" model="@version.Updater" />
+            </td>
+            <td>
+                @version.CreatedAt
+            </td>
+        </tr>
+    }
+</table>
+
+<partial name="_Paginator" model="Model" />

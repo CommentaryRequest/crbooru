@@ -15,11 +15,13 @@ public class ArtistCommentaryService
 {
     private CRbooruContext _context;
     private PostService _posts;
+    private ArtistCommentaryVersionService _versions;
 
-    public ArtistCommentaryService(CRbooruContext context, PostService posts)
+    public ArtistCommentaryService(CRbooruContext context, PostService posts, ArtistCommentaryVersionService versions)
     {
         _context = context;
         _posts = posts;
+        _versions = versions;
     }
 
     public IQueryable<ArtistCommentary> Query()
@@ -51,11 +53,46 @@ public class ArtistCommentaryService
                 TranslatedDescription = translatedDescription
             };
             _context.ArtistCommentaries.Add(commentary);
+
+            var version = new ArtistCommentaryVersion {
+                ArtistCommentary = commentary,
+                ArtistCommentaryId = commentary.Id,
+                UpdaterId = user.Id,
+                NewOriginalTitle = originalTitle,
+                OriginalTitleChanged = true,
+                NewOriginalDescription = originalDescription,
+                OriginalDescriptionChanged = true,
+                NewTranslatedTitle = translatedTitle,
+                TranslatedTitleChanged = true,
+                NewTranslatedDescription = translatedDescription,
+                TranslatedDescriptionChanged = true
+            };
+            await _versions.AddAsync(version, true);
         } else {
+            bool originalTitleChanged = commentary.OriginalTitle != originalTitle;
+            bool originalDescriptionChanged = commentary.OriginalDescription != originalDescription;
+            bool translatedTitleChanged = commentary.TranslatedTitle != translatedTitle;
+            bool translatedDescriptionChanged = commentary.TranslatedDescription != translatedDescription;
+            
             commentary.OriginalTitle = originalTitle;
             commentary.OriginalDescription = originalDescription;
             commentary.TranslatedTitle = translatedTitle;
             commentary.TranslatedDescription = translatedDescription;
+            
+            var version = new ArtistCommentaryVersion {
+                ArtistCommentary = commentary,
+                ArtistCommentaryId = commentary.Id,
+                UpdaterId = user.Id,
+                NewOriginalTitle = originalTitleChanged ? originalTitle : null,
+                OriginalTitleChanged = originalTitleChanged,
+                NewOriginalDescription = originalDescriptionChanged ? originalDescription : null,
+                OriginalDescriptionChanged = originalDescriptionChanged,
+                NewTranslatedTitle = translatedTitleChanged ? translatedTitle : null,
+                TranslatedTitleChanged = translatedTitleChanged,
+                NewTranslatedDescription = translatedDescriptionChanged ? translatedDescription : null,
+                TranslatedDescriptionChanged = translatedDescriptionChanged
+            };
+            await _versions.AddAsync(version);
         }
 
         await _context.SaveChangesAsync();

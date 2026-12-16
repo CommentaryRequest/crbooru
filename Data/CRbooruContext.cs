@@ -94,4 +94,5 @@ public class CRbooruContext : DbContext
     public DbSet<PoolVersion> PoolVersions { get; set; }
     public DbSet<TagImplication> TagImplications { get; set; }
     public DbSet<ArtistCommentary> ArtistCommentaries { get; set; }
+    public DbSet<ArtistCommentaryVersion> ArtistCommentaryVersions { get; set; }
 }

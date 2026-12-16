@@ -55,6 +55,56 @@ namespace CRbooru.Migrations
                     b.ToTable("ArtistCommentaries");
                 });
 
+            modelBuilder.Entity("CRbooru.Models.ArtistCommentaryVersion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ArtistCommentaryId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("NewOriginalDescription")
+                        .HasColumnType("text");
+
+                    b.Property<string>("NewOriginalTitle")
+                        .HasColumnType("text");
+
+                    b.Property<string>("NewTranslatedDescription")
+                        .HasColumnType("text");
+
+                    b.Property<string>("NewTranslatedTitle")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("OriginalDescriptionChanged")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("OriginalTitleChanged")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("TranslatedDescriptionChanged")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("TranslatedTitleChanged")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("UpdaterId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArtistCommentaryId");
+
+                    b.HasIndex("UpdaterId");
+
+                    b.ToTable("ArtistCommentaryVersions");
+                });
+
             modelBuilder.Entity("CRbooru.Models.MediaAsset", b =>
                 {
                     b.Property<int>("Id")
@@ -408,6 +458,25 @@ namespace CRbooru.Migrations
                         .IsRequired();
 
                     b.Navigation("Post");
+                });
+
+            modelBuilder.Entity("CRbooru.Models.ArtistCommentaryVersion", b =>
+                {
+                    b.HasOne("CRbooru.Models.ArtistCommentary", "ArtistCommentary")
+                        .WithMany()
+                        .HasForeignKey("ArtistCommentaryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CRbooru.Models.User", "Updater")
+                        .WithMany()
+                        .HasForeignKey("UpdaterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ArtistCommentary");
+
+                    b.Navigation("Updater");
                 });
 
             modelBuilder.Entity("CRbooru.Models.PoolPost", b =>

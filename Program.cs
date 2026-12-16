@@ -48,6 +48,7 @@ builder.Services.AddScoped<PoolPostService>();
 builder.Services.AddScoped<PoolVersionService>();
 builder.Services.AddScoped<TagImplicationService>();
 builder.Services.AddScoped<ArtistCommentaryService>();
+builder.Services.AddScoped<ArtistCommentaryVersionService>();
 
 // Authentication
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
