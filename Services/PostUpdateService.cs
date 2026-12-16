@@ -161,11 +161,25 @@ public class PostUpdateService
         var metaTagResult = applyMetaTags(post, tagList);
         tagList = tagList.Except(metaTagResult.ConsumedMetaTags);
 
-        var negatedTags = await _tags.ResolveTags(tagList.Where(tag => tag.StartsWith('-')).Select(tag => tag[1..]).Where(tag => tagList.Contains(tag)), false);
-        var negatedTagsNames = negatedTags.Select(tag => tag.Name);
+        var positiveTags = await _tags.ResolveTags(
+            tagList.Where(tag => !tag.StartsWith('-'))
+        );
+
+        var negatedTags = await _tags.ResolveTags(
+            tagList.Where(tag => tag.StartsWith('-'))
+                .Select(tag => tag[1..])
+                .Where(tag => tagList.Contains(tag)),
+            false
+        );
+
+        var negatedTagIds = negatedTags.Select(tag => tag.Id).ToHashSet();
+
+        var newTags = positiveTags
+            .Where(tag => !negatedTagIds.Contains(tag.Id))
+            .Select(tag => tag.Name)
+            .ToList();
 
         var currentTags = post.Tags.Select(tag => tag.Name).AsEnumerable();
-        var newTags = tagList.Where(tag => !tag.StartsWith('-')).Except(negatedTagsNames).ToList();
         var removedTags = currentTags.Except(newTags);
         var addedTags = newTags.Except(currentTags).Except(removedTags).ToList();
 

@@ -3,6 +3,7 @@ using CRbooru.Models;
 using CRbooru.Services;
 using CRbooru.Logical;
 using CRbooru.Models.FormModels;
+using Microsoft.AspNetCore.Components.Forms;
 
 namespace CRbooru.Tests.Unit.Services;
 
@@ -211,5 +212,79 @@ public class PostTests
         Assert.Equal(PostRating.Explicit, post2.Rating);
         Assert.Equal("source123", post2.Source);
         Assert.Equal(pool, postPools[0]);
+    }
+
+    [Fact]
+    public async Task EditAsync_ChangeTagCategoryByDuplicatingWithCategoryPrefix_Works()
+    {
+        using var scope = CreateScope();
+        var users = GetService<UserService>(scope);
+        var posts = GetService<PostService>(scope);
+        var mediaAssets = GetService<MediaAssetService>(scope);
+        var tags = GetService<TagService>(scope);
+
+        var user = ModelCreator.CreateUser("NewUser", UserRole.Member);
+        await users.Add(user);
+
+        var asset = ModelCreator.CreateDummyMediaAsset();
+        await mediaAssets.AddAsync(asset);
+
+        var createForm = new PostFormModel {
+            MediaAssetId = asset.Id,
+            Rating = PostRating.General,
+            TagString = "1girl"
+        };
+        
+        var post = await posts.CreateAsync(user, createForm);
+
+        var editForm = new PostFormModel {
+            Rating = PostRating.General,
+            TagString = "1girl char:1girl"
+        };
+        
+        await posts.EditAsync(user, post, editForm);
+
+        var tag = await tags.ByName("1girl");
+        Assert.NotNull(tag);
+        Assert.Equal(1, tag.PostCount);
+        Assert.Equal(TagCategory.Character, tag.Category);
+        Assert.Equal(tag, post.Tags.ElementAt(0));
+    }
+    
+    [Fact]
+    public async Task EditAsync_ChangeTagCategoryByPrefixingExistingTag_Works()
+    {
+        using var scope = CreateScope();
+        var users = GetService<UserService>(scope);
+        var posts = GetService<PostService>(scope);
+        var mediaAssets = GetService<MediaAssetService>(scope);
+        var tags = GetService<TagService>(scope);
+
+        var user = ModelCreator.CreateUser("NewUser", UserRole.Member);
+        await users.Add(user);
+
+        var asset = ModelCreator.CreateDummyMediaAsset();
+        await mediaAssets.AddAsync(asset);
+
+        var createForm = new PostFormModel {
+            MediaAssetId = asset.Id,
+            Rating = PostRating.General,
+            TagString = "1girl"
+        };
+        
+        var post = await posts.CreateAsync(user, createForm);
+
+        var editForm = new PostFormModel {
+            Rating = PostRating.General,
+            TagString = "char:1girl"
+        };
+        
+        await posts.EditAsync(user, post, editForm);
+
+        var tag = await tags.ByName("1girl");
+        Assert.NotNull(tag);
+        Assert.Equal(1, tag.PostCount);
+        Assert.Equal(TagCategory.Character, tag.Category);
+        Assert.Equal(tag, post.Tags.ElementAt(0));
     }
 }
