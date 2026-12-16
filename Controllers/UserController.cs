@@ -17,14 +17,16 @@ public class UserController : Controller
     private readonly PostService _posts;
     private readonly PostVersionService _postVersions;
     private readonly PoolVersionService _poolVersions;
+    private readonly ArtistCommentaryVersionService _artistCommentaryVersions;
     private readonly IPasswordHasher<User> _passwordHasher;
 
-    public UserController(UserService service, PostService posts, PostVersionService postVersions, PoolVersionService poolVersions, IPasswordHasher<User> passwordHasher)
+    public UserController(UserService service, PostService posts, PostVersionService postVersions, PoolVersionService poolVersions, ArtistCommentaryVersionService artistCommentaryVersions, IPasswordHasher<User> passwordHasher)
     {
         _service = service;
         _posts = posts;
         _postVersions = postVersions;
         _poolVersions = poolVersions;
+        _artistCommentaryVersions = artistCommentaryVersions;
         _passwordHasher = passwordHasher;
     }
 
@@ -54,6 +56,7 @@ public class UserController : Controller
             PostCount = _posts.ByUser(id).Count(),
             PostChangeCount = _postVersions.Query(null, id).Count(),
             PoolChangeCount = _poolVersions.Query(null, id).Count(),
+            CommentaryChangeCount = _artistCommentaryVersions.Query(null, id).Count(),
             RecentPosts = _posts.ByUser(id).OrderByDescending(p => p.Id).Take(6).ToList()
         };
 

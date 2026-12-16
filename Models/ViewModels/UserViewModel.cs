@@ -6,5 +6,6 @@ public class UserViewModel
     public required int PostCount { get; init; }
     public required int PostChangeCount { get; init; }
     public required int PoolChangeCount { get; init; }
+    public required int CommentaryChangeCount { get; init; }
     public required List<Post> RecentPosts { get; init; }
 }

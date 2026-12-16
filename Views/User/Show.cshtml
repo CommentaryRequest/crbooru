@@ -30,6 +30,10 @@
         <td><b>Pool Changes</b></td>
         <td><a asp-controller="PoolVersion" asp-action="Index" asp-route-userid="@Model.User.Id">@Model.PoolChangeCount</a></td>
     </tr>
+    <tr>
+        <td><b>Commentary Changes</b></td>
+        <td><a asp-controller="ArtistCommentaryVersion" asp-action="Index" asp-route-updaterid="@Model.User.Id">@Model.CommentaryChangeCount</a></td>
+    </tr>
 </table>
 @if (Model.RecentPosts.Count != 0) {
     <h2>Recent Posts:</h2>
