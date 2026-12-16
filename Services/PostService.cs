@@ -257,7 +257,7 @@ public class PostService
 
         await _poolUpdate.UpdatePostPoolsAsync(uploader, post.Id, updateResult.PoolUpdate);
 
-        await _versions.Add(new PostVersion(post.Id, uploader.Id, updateResult.TagDiff.Added, null, form.Rating, form.Source, true, form.Parent, true));
+        await _versions.Add(new PostVersion(post.Id, uploader.Id, updateResult.TagDiff.Added, null, post.Rating, post.Source, true, post.ParentId, true));
 
         return post;
     }
