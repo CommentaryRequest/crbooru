@@ -148,3 +148,11 @@ a:hover {
     border-right: 2px solid orange;
     border-bottom: 2px solid orange;
 }
+
+#tag-edit {
+    width: fit-content;
+}
+
+#tag-counter {
+    float: right;
+}
