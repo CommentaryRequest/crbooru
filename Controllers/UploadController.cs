@@ -145,7 +145,7 @@ public class UploadController : Controller
             return NotFound();
         }
 
-        var existingPost = await _posts.ByMediaAsset(uploadMediaAsset.Id);
+        var existingPost = await _posts.ByMediaAsset(uploadMediaAsset.MediaAssetId);
         if (existingPost != null) {
             TempData["Information"] = $"Duplicate of post #{existingPost.Id}";
             return RedirectToAction("Show", "Post", new { id = existingPost.Id });
