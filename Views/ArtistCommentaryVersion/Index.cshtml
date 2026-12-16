@@ -43,7 +43,7 @@
         var version = Model.ArtistCommentaryVersions[i];
         var first = i == 0;
         <tr>
-            <td><partial name="_PostThumbnail" model="version.ArtistCommentary.Post" /></td>
+            <td><div class="thumbnail-small"><partial name="_PostThumbnail" model="version.ArtistCommentary.Post" /></div></td>
             <td>
                 @{
                     RenderChange("original title", version.NewOriginalTitle, version.OriginalTitleChanged, first);

@@ -24,7 +24,7 @@
         var tags = (IEnumerable<Tag>)version.Post.Tags;
         <tr>
             <td>
-                <partial name="_PostThumbnail" model="@version.Post" />
+                <div class="thumbnail-small"><partial name="_PostThumbnail" model="@version.Post" /></div>
             </td>
             <td>
                 @(version.PostId).@version.Number

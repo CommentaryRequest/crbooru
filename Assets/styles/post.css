@@ -51,11 +51,6 @@
     text-align: center;
 }
 
-.thumbnail-small img {
-    max-width: 180px;
-    max-height: 180px;
-}
-
 .thumbnail-row div {
     display: inline-block;
 }

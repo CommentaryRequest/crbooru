@@ -68,6 +68,11 @@ a:hover {
     overflow: hidden;
 }
 
+.thumbnail-small img {
+    max-width: 180px;
+    max-height: 180px;
+}
+
 .post-list .post-thumbnail img {
     box-sizing: border-box;
     display: block;
