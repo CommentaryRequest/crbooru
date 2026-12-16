@@ -31,9 +31,9 @@ public class MediaFileProcessorTests
         Assert.Equal(expectedExtension, asset.FileType);
         Assert.Equal(stream.Length, asset.FileSize);
 
-        Assert.True(File.Exists(asset.GetFilePath(imagesRoot, MediaAssetVariantType.Original)));
-        Assert.True(File.Exists(asset.GetFilePath(imagesRoot, MediaAssetVariantType.Sample)));
-        Assert.True(File.Exists(asset.GetFilePath(imagesRoot, MediaAssetVariantType.Thumbnail)));
+        Assert.True(File.Exists(asset.GetFilePath(imagesRoot, MediaAssetVariantType.Original).Path));
+        Assert.True(File.Exists(asset.GetFilePath(imagesRoot, MediaAssetVariantType.Sample).Path));
+        Assert.True(File.Exists(asset.GetFilePath(imagesRoot, MediaAssetVariantType.Thumbnail).Path));
     }
 
     [Fact]

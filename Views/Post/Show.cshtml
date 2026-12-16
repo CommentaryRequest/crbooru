@@ -89,42 +89,46 @@
 
     <div id="post-image">
         @if (Model.Pools.Count() != 0) {
-        <div id="pool-notice">
-            <ul>
-            @foreach (var pool in Model.Pools) {
-                <li><a asp-controller="Pool" asp-action="Show" asp-route-id="@pool.Id">Pool: @pool.Name</a></li>
-            }
-            </ul>
-        </div>
+            <div id="pool-notice">
+                <ul>
+                    @foreach (var pool in Model.Pools) {
+                        <li><a asp-controller="Pool" asp-action="Show" asp-route-id="@pool.Id">Pool: @pool.Name</a></li>
+                    }
+                </ul>
+            </div>
         }
 
         @if (Model.Post.Parent != null) {
-        var siblingCount = Model.Post.Parent.Children.Count() - 1;
-        <div id="parent-notice">
-            This post belongs to a <a asp-action="Index" asp-route-tags="parent:@Model.Post.ParentId">parent</a>@if (siblingCount > 0) {<text> and has <a asp-action="Index" asp-route-tags="parent:@Model.Post.ParentId">@siblingCount sibling@(siblingCount == 1 ? "" : "s")</a></text>}:
-            <div class="thumbnail-row">
-                <div class="thumbnail-small"><partial name="_PostThumbnail" model="Model.Post.Parent" /></div>
-                @foreach (var sibling in Model.Post.Parent.Children) {
-                <div class="thumbnail-small"><partial name="_PostThumbnail" model="sibling" /></div>
+            var siblingCount = Model.Post.Parent.Children.Count() - 1;
+            <div id="parent-notice">
+                This post belongs to a <a asp-action="Index" asp-route-tags="parent:@Model.Post.ParentId">parent</a>
+                @if (siblingCount > 0) {
+                    <text> and has <a asp-action="Index" asp-route-tags="parent:@Model.Post.ParentId">@siblingCount sibling@(siblingCount == 1 ? "" : "s")</a></text>
                 }
+                :
+                <div class="thumbnail-row">
+                    <div class="thumbnail-small"><partial name="_PostThumbnail" model="Model.Post.Parent"/></div>
+                    @foreach (var sibling in Model.Post.Parent.Children) {
+                        <div class="thumbnail-small"><partial name="_PostThumbnail" model="sibling"/></div>
+                    }
+                </div>
             </div>
-        </div>
         }
         @if (Model.Post.Children.Count() != 0) {
-        var childCount = Model.Post.Children.Count();
-        <div id="child-notice">
-            This post has <a asp-action="Index" asp-route-tags="parent:@Model.Post.Id">@childCount child@(childCount == 1 ? "" : "ren")</a>:
-            <div class="thumbnail-row">
-                <div class="thumbnail-small"><partial name="_PostThumbnail" model="Model.Post" /></div>
-                @foreach (var sibling in Model.Post.Children) {
-                <div class="thumbnail-small"><partial name="_PostThumbnail" model="sibling" /></div>
-                }
+            var childCount = Model.Post.Children.Count();
+            <div id="child-notice">
+                This post has <a asp-action="Index" asp-route-tags="parent:@Model.Post.Id">@childCount child@(childCount == 1 ? "" : "ren")</a>:
+                <div class="thumbnail-row">
+                    <div class="thumbnail-small"><partial name="_PostThumbnail" model="Model.Post"/></div>
+                    @foreach (var sibling in Model.Post.Children) {
+                        <div class="thumbnail-small"><partial name="_PostThumbnail" model="sibling"/></div>
+                    }
+                </div>
             </div>
-        </div>
         }
-        
-        <img src="@Model.Post.MediaAsset.GetFilePath("/images", MediaAssetVariantType.Sample)">
-        
+
+        <img src="@Model.Post.MediaAsset.GetFilePath("/images", MediaAssetVariantType.Sample).Path">
+
         @if (Model.Commentary != null && !Model.Commentary.Empty()) {
             <div id="artist-commentary">
                 <h3>Artist commentary</h3>
@@ -163,18 +167,19 @@
             <div id="edit">
                 <form asp-controller="Post" asp-action="Edit" method="post" id="post-edit-form" style="display: none">
                     <input type="hidden" name="postid" value="@Model.Post.Id">
-                    <partial name="_PostFields" model="formModel" />
+                    <partial name="_PostFields" model="formModel"/>
                     <input type="submit" value="Submit">
                 </form>
             </div>
             <div id="add-commentary">
                 <form asp-controller="ArtistCommentary" asp-action="CreateOrUpdate" asp-route-postid="@Model.Post.Id" method="post" id="add-commentary-form" style="display: none">
-                    <partial name="_ArtistCommentaryFields" model="commentaryModel" />
+                    <partial name="_ArtistCommentaryFields" model="commentaryModel"/>
                     <input type="submit" value="Submit">
                 </form>
             </div>
-        } else {
-        <p><a asp-controller="User" asp-action="Login">Log in</a> to edit posts.</p>
+        }
+        else {
+            <p><a asp-controller="User" asp-action="Login">Log in</a> to edit posts.</p>
         }
     </div>
 </div>

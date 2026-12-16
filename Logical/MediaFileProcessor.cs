@@ -44,9 +44,9 @@ public static class MediaFileProcessor
 
 
         // Compute paths and create required dirs
-        string originalPath = mediaAsset.GetFilePath(imagesRoot, MediaAssetVariantType.Original);
-        string samplePath = mediaAsset.GetFilePath(imagesRoot, MediaAssetVariantType.Sample);
-        string thumbnailPath = mediaAsset.GetFilePath(imagesRoot, MediaAssetVariantType.Thumbnail);
+        string originalPath = mediaAsset.GetFilePath(imagesRoot, MediaAssetVariantType.Original).Path;
+        string samplePath = mediaAsset.GetFilePath(imagesRoot, MediaAssetVariantType.Sample).Path;
+        string thumbnailPath = mediaAsset.GetFilePath(imagesRoot, MediaAssetVariantType.Thumbnail).Path;
         string originalDir = Path.GetDirectoryName(originalPath)!;
         string sampleDir = Path.GetDirectoryName(samplePath)!;
         string thumbnailDir = Path.GetDirectoryName(thumbnailPath)!;

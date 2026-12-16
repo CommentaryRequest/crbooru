@@ -40,9 +40,9 @@ public class MediaAssetServiceTests
         Assert.Equal("c194b6b065aecef7efdd118e61218755", asset.Md5);
         Assert.Equal("jpg", asset.FileType);
         Assert.Equal(formFile.Length, asset.FileSize);
-        Assert.True(File.Exists(asset.GetFilePath(storageOptions.ImagesPath, MediaAssetVariantType.Original)));
-        Assert.True(File.Exists(asset.GetFilePath(storageOptions.ImagesPath, MediaAssetVariantType.Sample)));
-        Assert.True(File.Exists(asset.GetFilePath(storageOptions.ImagesPath, MediaAssetVariantType.Thumbnail)));
+        Assert.True(File.Exists(asset.GetFilePath(storageOptions.ImagesPath, MediaAssetVariantType.Original).Path));
+        Assert.True(File.Exists(asset.GetFilePath(storageOptions.ImagesPath, MediaAssetVariantType.Sample).Path));
+        Assert.True(File.Exists(asset.GetFilePath(storageOptions.ImagesPath, MediaAssetVariantType.Thumbnail).Path)); // TODO test for thumbnail/sample images not existing for small images
     }
 
     [Fact]

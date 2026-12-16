@@ -10,6 +10,8 @@ public enum MediaAssetVariantType
     Thumbnail
 }
 
+public record MediaAssetVariantInfo(string Path, MediaAssetVariantType EffectiveVariantType);
+
 [Index(nameof(Md5), IsUnique = true)]
 public class MediaAsset
 {
@@ -36,7 +38,7 @@ public class MediaAsset
     public bool HasThumbnail() => Width > 360 || Height > 360;
     public bool HasSample() => Width > 850 || Height > 850;
 
-    public string GetFilePath(string basePath, MediaAssetVariantType variant)
+    public MediaAssetVariantInfo GetFilePath(string basePath, MediaAssetVariantType variant)
     {
         if (
             (variant == MediaAssetVariantType.Sample && !HasSample()) ||
@@ -53,6 +55,7 @@ public class MediaAsset
             _ => throw new ArgumentOutOfRangeException(nameof(MediaAssetVariantType), variant, null)
         };
         string fileType = variant == MediaAssetVariantType.Original ? FileType : "jpg";
-        return Path.Combine(basePath, variantDir, Md5[0..2], Md5[2..4], $"{Md5}.{fileType}");
+        string path = Path.Combine(basePath, variantDir, Md5[0..2], Md5[2..4], $"{Md5}.{fileType}");
+        return new(path, variant);
     }
 }
