@@ -1,12 +1,13 @@
+@model Upload
 @{
     ViewData["Title"] = "Upload Media Assets";
 }
 
 <h1>Upload</h1>
 <div class="post-list">
-    @foreach (var mediaAsset in Model.MediaAssets) {
-    <a asp-action="ShowSingle" asp-route-uploadid="@Model.Id" asp-route-mediaassetid="@mediaAsset.Id" class="post-thumbnail">
-        <partial name="_MediaAssetThumbnail" model="mediaAsset" />
+    @foreach (var uma in Model.UploadMediaAssets) {
+    <a asp-action="ShowSingle" asp-route-uploadid="@Model.Id" asp-route-mediaassetid="@uma.Id" class="post-thumbnail">
+        <partial name="_MediaAssetThumbnail" model="uma.MediaAsset" />
     </a>
     }
 </div>
