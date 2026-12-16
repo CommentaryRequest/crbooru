@@ -38,6 +38,8 @@
             </ul>
         }
     }
+
+    var sampleVariant = Model.Post.MediaAsset.GetFilePath("/images", MediaAssetVariantType.Sample);
 }
 
 <div id="post-view">
@@ -89,7 +91,7 @@
 
     <div id="post-image">
         @if (Model.Pools.Count() != 0) {
-            <div id="pool-notice">
+            <div id="pool-notice" class="post-notice">
                 <ul>
                     @foreach (var pool in Model.Pools) {
                         <li><a asp-controller="Pool" asp-action="Show" asp-route-id="@pool.Id">Pool: @pool.Name</a></li>
@@ -100,7 +102,7 @@
 
         @if (Model.Post.Parent != null) {
             var siblingCount = Model.Post.Parent.Children.Count() - 1;
-            <div id="parent-notice">
+            <div id="parent-notice" class="post-notice">
                 This post belongs to a <a asp-action="Index" asp-route-tags="parent:@Model.Post.ParentId">parent</a>
                 @if (siblingCount > 0) {
                     <text> and has <a asp-action="Index" asp-route-tags="parent:@Model.Post.ParentId">@siblingCount sibling@(siblingCount == 1 ? "" : "s")</a></text>
@@ -116,7 +118,7 @@
         }
         @if (Model.Post.Children.Count() != 0) {
             var childCount = Model.Post.Children.Count();
-            <div id="child-notice">
+            <div id="child-notice" class="post-notice">
                 This post has <a asp-action="Index" asp-route-tags="parent:@Model.Post.Id">@childCount child@(childCount == 1 ? "" : "ren")</a>:
                 <div class="thumbnail-row">
                     <div class="thumbnail-small"><partial name="_PostThumbnail" model="Model.Post"/></div>
@@ -127,7 +129,7 @@
             </div>
         }
 
-        <img src="@Model.Post.MediaAsset.GetFilePath("/images", MediaAssetVariantType.Sample).Path">
+        <img src="@sampleVariant.Path">
 
         @if (Model.Commentary != null && !Model.Commentary.Empty()) {
             <div id="artist-commentary">

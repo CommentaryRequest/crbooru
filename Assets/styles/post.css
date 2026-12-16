@@ -27,18 +27,19 @@
     margin-bottom: 5px;
 }
 
-#parent-notice {
-    background-color: #ffd5a8;
-    border-radius: 10px;
+.post-notice {
     padding: 0.5rem;
     margin-bottom: 5px;
+    border-radius: 10px;
+    width: 95%;
+}
+
+#parent-notice {
+    background-color: #ffd5a8;
 }
 
 #child-notice {
     background-color: #a6ffbe;
-    border-radius: 10px;
-    padding: 0.5rem;
-    margin-bottom: 5px;
 }
 
 .thumbnail-small img {
@@ -52,10 +53,6 @@
 
 #pool-notice {
     border: 1px solid grey;
-    padding: 0.5rem;
-    border-radius: 10px;
-    margin-bottom: 5px;
-    width: 100%;
     text-align: center;
 }
 
