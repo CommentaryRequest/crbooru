@@ -35,11 +35,11 @@ public class ArtistCommentaryVersionService
         return query;
     }
 
-    public List<ArtistCommentaryVersion> List(int? commentaryId, int? updaterId)
+    public async Task<List<ArtistCommentaryVersion>> List(int? commentaryId, int? updaterId)
     {
         var query = Query(commentaryId, updaterId)
-            .OrderBy(a => a.Id);
-        return query.ToList();
+            .OrderByDescending(a => a.Id);
+        return await query.ToListAsync();
     }
 
     public async Task AddAsync(ArtistCommentaryVersion version, bool bypassValidation = false)
@@ -54,7 +54,7 @@ public class ArtistCommentaryVersionService
             return;
         }
 
-        var versions = List(commentary.Id, null);
+        var versions = await List(commentary.Id, null);
         if (versions.Any()) {
             var lastVersion = versions[^1];
             if (lastVersion.UpdaterId == version.UpdaterId &&
