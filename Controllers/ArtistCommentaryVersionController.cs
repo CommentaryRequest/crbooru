@@ -34,6 +34,9 @@ public class ArtistCommentaryVersionController : Controller
         }
 
         var response = await _service.Query(commentaryId, updaterId)
+            .Include(a => a.ArtistCommentary)
+                .ThenInclude(a => a.Post)
+                    .ThenInclude(p => p.MediaAsset)
             .ToResponsePageAsync(page, limit);
         var model = new ArtistCommentaryVersionListViewModel {
             ArtistCommentaryVersions = response.Items,
