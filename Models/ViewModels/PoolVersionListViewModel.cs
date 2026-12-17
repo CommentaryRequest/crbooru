@@ -1,10 +1,10 @@
 namespace CRbooru.Models.ViewModels;
 
-public class PoolVersionListViewModel : IPaginatedViewModel
+public class PoolVersionListViewModel : PaginatedViewModel
 {
-    public required List<PoolVersion> Versions { get; init; }
+    public required IReadOnlyList<PoolVersion> Versions { get; init; }
     public Pool? Pool { get; init; }
     public User? User { get; init; }
-    public required PaginationInfo PaginationInfo { get; init; }
-    public Dictionary<string, string> RouteValues { get; init; } = new();
+    public override required PaginationInfo PaginationInfo { get; init; }
+    public override Dictionary<string, string> RouteValues { get; init; } = new();
 }

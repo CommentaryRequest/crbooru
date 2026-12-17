@@ -1,8 +1,8 @@
 namespace CRbooru.Models.ViewModels;
 
-public class UserListViewModel : IPaginatedViewModel
+public class UserListViewModel : PaginatedViewModel
 {
-    public required List<User> Users { get; init; }
-    public required PaginationInfo PaginationInfo { get; init; }
-    public Dictionary<string, string> RouteValues { get; init; } = new();
+    public required IReadOnlyList<User> Users { get; init; }
+    public override required PaginationInfo PaginationInfo { get; init; }
+    public override Dictionary<string, string> RouteValues { get; init; } = new();
 }

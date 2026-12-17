@@ -1,8 +1,8 @@
 namespace CRbooru.Models.ViewModels;
 
-public class UploadListViewModel : IPaginatedViewModel
+public class UploadListViewModel : PaginatedViewModel
 {
-    public required List<Upload> Uploads { get; init; }
-    public required PaginationInfo PaginationInfo { get; init; }
-    public required Dictionary<string, string> RouteValues { get; init; }
+    public required IReadOnlyList<Upload> Uploads { get; init; }
+    public override required PaginationInfo PaginationInfo { get; init; }
+    public override Dictionary<string, string> RouteValues { get; init; } = new();
 }

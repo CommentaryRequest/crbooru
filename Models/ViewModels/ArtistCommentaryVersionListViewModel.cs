@@ -1,10 +1,10 @@
 namespace CRbooru.Models.ViewModels;
 
-public class ArtistCommentaryVersionListViewModel : IPaginatedViewModel
+public class ArtistCommentaryVersionListViewModel : PaginatedViewModel
 {
-    public required List<ArtistCommentaryVersion> ArtistCommentaryVersions { get; init; }
+    public required IReadOnlyList<ArtistCommentaryVersion> ArtistCommentaryVersions { get; init; }
     public int? PostId { get; set; }
     public User? Updater { get; set; }
-    public required PaginationInfo PaginationInfo { get; init; }
-    public Dictionary<string, string> RouteValues { get; init; } = new();
+    public override required PaginationInfo PaginationInfo { get; init; }
+    public override Dictionary<string, string> RouteValues { get; init; } = new();
 }

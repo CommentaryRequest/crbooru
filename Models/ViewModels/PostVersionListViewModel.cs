@@ -1,10 +1,10 @@
 namespace CRbooru.Models.ViewModels;
 
-public class PostVersionListViewModel : IPaginatedViewModel
+public class PostVersionListViewModel : PaginatedViewModel
 {
-    public required List<PostVersion> Versions { get; init; }
+    public required IReadOnlyList<PostVersion> Versions { get; init; }
     public int? PostId { get; init; }
     public User? User { get; init; }
-    public required PaginationInfo PaginationInfo { get; init; }
-    public Dictionary<string, string> RouteValues { get; init; } = new();
+    public override required PaginationInfo PaginationInfo { get; init; }
+    public override Dictionary<string, string> RouteValues { get; init; } = new();
 }

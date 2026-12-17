@@ -30,15 +30,13 @@ public class UserController : Controller
         _passwordHasher = passwordHasher;
     }
 
-    public async Task<IActionResult> Index(int page = 1, int limit = IPaginatedViewModel.DEFAULT_PAGE_LIMIT)
+    public async Task<IActionResult> Index(int page = 1, int limit = PaginatedViewModel.DEFAULT_PAGE_LIMIT)
     {
-        var query = _service.Query();
-        var totalCount = query.Count();
-        var pagination = new PaginationInfo(page, totalCount, limit);
-        var users = await query.PaginateAsync(pagination);
+        var response = await _service.Query()
+            .ToResponsePageAsync(page, limit);
         var model = new UserListViewModel {
-            Users = users,
-            PaginationInfo = pagination
+            Users = response.Items,
+            PaginationInfo = response.PaginationInfo
         };
         return View(model);
     }

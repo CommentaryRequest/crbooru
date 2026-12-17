@@ -1,9 +1,9 @@
 namespace CRbooru.Models.ViewModels;
 
-public class TagListViewModel : IPaginatedViewModel
+public class TagListViewModel : PaginatedViewModel
 {
-    public required List<Tag> Tags { get; init; }
+    public required IReadOnlyList<Tag> Tags { get; init; }
     
-    public required PaginationInfo PaginationInfo { get; init; }
-    public Dictionary<string, string> RouteValues { get; init; } = new();
+    public override required PaginationInfo PaginationInfo { get; init; }
+    public override Dictionary<string, string> RouteValues { get; init; } = new();
 }

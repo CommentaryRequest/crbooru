@@ -22,7 +22,7 @@ public class UploadController : Controller
         _posts = posts;
     }
     
-    public async Task<IActionResult> Index(int? userId, int page = 1, int limit = IPaginatedViewModel.DEFAULT_PAGE_LIMIT)
+    public async Task<IActionResult> Index(int? userId, int page = 1, int limit = PaginatedViewModel.DEFAULT_PAGE_LIMIT)
     {
         var currentUser = await _users.GetCurrentUser(User);
         if (currentUser == null) {
@@ -38,21 +38,18 @@ public class UploadController : Controller
         }
 
         var query = _service.Query();
-        var routeValues = new Dictionary<string, string>();
         if (userId != null) {
             query = query.Where(u => u.Uploader.Id == userId);
-            routeValues["userid"] = userId.ToString()!;
         }
-        var total = await query.CountAsync();
-        var pagination = new PaginationInfo(page, total, limit);
-        var uploads = await query.PaginateAsync(pagination);
 
+        var response = await query.ToResponsePageAsync(page, limit);
 
         var model = new UploadListViewModel {
-            Uploads = uploads,
-            PaginationInfo = pagination,
-            RouteValues = routeValues
+            Uploads = response.Items,
+            PaginationInfo = response.PaginationInfo
         };
+        
+        model.SetOptionalRouteValue("userid", userId);
         
         return View(model);
     }
@@ -79,9 +76,9 @@ public class UploadController : Controller
         var upload = await _service.CreateAsync(currentUser, model.Files);
         if (upload.Status == UploadStatus.Success) {
             return RedirectToAction("Show", new { id = upload.Id });
-        } else {
-            TempData["Error"] = $"Upload failed: {upload.StatusMessage}";
         }
+        
+        TempData["Error"] = $"Upload failed: {upload.StatusMessage}";
         return View();
     }
 

@@ -1,10 +1,10 @@
 namespace CRbooru.Models.ViewModels;
 
-public class PostListViewModel : IPaginatedViewModel
+public class PostListViewModel : PaginatedViewModel
 {
-    public required List<Post> Posts { get; init; }
+    public required IReadOnlyList<Post> Posts { get; init; }
     public string? SearchQuery { get; init; }
     public required IEnumerable<Tag> RelatedTags { get; init; }
-    public required PaginationInfo PaginationInfo { get; init; }
-    public required Dictionary<string, string> RouteValues { get; init; }
+    public override required PaginationInfo PaginationInfo { get; init; }
+    public override required Dictionary<string, string> RouteValues { get; init; }
 }

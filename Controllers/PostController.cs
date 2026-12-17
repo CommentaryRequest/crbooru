@@ -30,27 +30,27 @@ public class PostController : Controller
         _commentaries = commentaries;
     }
 
-    public async Task<IActionResult> Index(string tags = "", int page = 1, int limit = IPaginatedViewModel.DEFAULT_PAGE_LIMIT)
+    public async Task<IActionResult> Index(string tags = "", int page = 1, int limit = PaginatedViewModel.DEFAULT_PAGE_LIMIT)
     {
         page = Math.Max(1, page);
-        List<Post> posts;
-        PaginationInfo pagination;
+        List<SearchTerm> parsedQuery;
         try {
-            var parsedQuery = QueryParser.ParseQuery(tags);
-            var (postQuery, queryLimit) = _service.QuerySearch(parsedQuery);
-            if (queryLimit != IPaginatedViewModel.DEFAULT_PAGE_LIMIT && limit == IPaginatedViewModel.DEFAULT_PAGE_LIMIT) {
-                limit = queryLimit;
-            }
-
-            var total = await postQuery.CountAsync();
-            pagination = new(page, total, limit);
-            posts = await postQuery.PaginateAsync(pagination);
+            parsedQuery = QueryParser.ParseQuery(tags);
         } catch (QueryParserException exc) {
             ViewData["SearchError"] = exc.Message;
             return View("SearchError");
         }
+        
+        var (postQuery, queryLimit) = _service.QuerySearch(parsedQuery);
+        if (queryLimit != PaginatedViewModel.DEFAULT_PAGE_LIMIT && limit == PaginatedViewModel.DEFAULT_PAGE_LIMIT) {
+            limit = queryLimit;
+        }
 
-        var relatedTags = posts
+        var response = await postQuery.ToResponsePageAsync(page, limit);
+
+        var total = await postQuery.CountAsync();
+
+        var relatedTags = response.Items
             .SelectMany(p => p.Tags)
             .GroupBy(t => t.Id)
             .Select(g => new { Tag = g.First(), Count = g.Count() })
@@ -59,15 +59,15 @@ public class PostController : Controller
             .Select(x => x.Tag);
 
         var model = new PostListViewModel {
-            Posts = posts,
+            Posts = response.Items,
             SearchQuery = tags,
             RelatedTags = relatedTags,
-            PaginationInfo = pagination,
+            PaginationInfo = response.PaginationInfo,
             RouteValues = new() {
                 ["tags"] = tags
             }
         };
-        
+
         return View(model);
     }
 
@@ -90,6 +90,8 @@ public class PostController : Controller
     [HttpPost("new")]
     public async Task<IActionResult> Create(NewPostFormModel model)
     {
+        // TODO
+        
         var currentUser = await _users.GetCurrentUser(this.User);
         if (currentUser == null) {
             return RedirectToAction("Login", "User");

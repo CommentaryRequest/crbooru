@@ -21,29 +21,24 @@ public class PoolVersionController : Controller
         _users = users;
     }
 
-    public async Task<IActionResult> Index(int? poolId, int? userId, int page = 1, int limit = IPaginatedViewModel.DEFAULT_PAGE_LIMIT)
+    public async Task<IActionResult> Index(int? poolId, int? userId, int page = 1, int limit = PaginatedViewModel.DEFAULT_PAGE_LIMIT)
     {
-        var query = _service.Query(poolId, userId)
-            .OrderByDescending(p => p.Id);
-        var totalCount = await query.CountAsync();
-        var pagination = new PaginationInfo(page, totalCount, limit);
-        var poolVersions = await query.PaginateAsync(pagination);
+        var response = await _service.Query(poolId, userId)
+            .OrderByDescending(p => p.Id)
+            .ToResponsePageAsync(page, limit);
         var pool = poolId == null ? null : await _pools.GetAsync((int)poolId);
         var user = userId == null ? null : await _users.Get((int)userId);
 
         var viewModel = new PoolVersionListViewModel {
-            Versions = poolVersions,
+            Versions = response.Items,
             Pool = pool,
             User = user,
-            PaginationInfo = pagination,
+            PaginationInfo = response.PaginationInfo,
         };
-        if (poolId != null) {
-            viewModel.RouteValues["poolid"] = poolId.ToString()!;
-        }
-        if (userId != null) {
-            viewModel.RouteValues["userid"] = userId.ToString()!;
-        }
-
+        
+        viewModel.SetOptionalRouteValue("poolid", poolId);
+        viewModel.SetOptionalRouteValue("userid", userId);
+        
         return View(viewModel);
     }
 }

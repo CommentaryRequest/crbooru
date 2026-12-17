@@ -13,4 +13,15 @@ public static class PaginationExtensions
             .Take(pagination.ClampedLimit())
             .ToListAsync();
     }
+    
+    public static async Task<ResponsePage<T>> ToResponsePageAsync<T>(this IQueryable<T> query, int page, int limit)
+    {
+        var totalCount = await query.CountAsync();
+        var pagination = new PaginationInfo(page, totalCount, limit);
+
+        var items = await query
+            .PaginateAsync(pagination);
+
+        return new ResponsePage<T>(items, pagination);
+    }
 }

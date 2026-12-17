@@ -5,6 +5,7 @@ using CRbooru.Models.FormModels;
 using CRbooru.Models.ViewModels;
 using CRbooru.Services;
 using Microsoft.EntityFrameworkCore;
+using SQLitePCL;
 
 namespace CRbooru.Controllers;
 
@@ -24,15 +25,13 @@ public class TagImplicationController : Controller
         _posts = posts;
     }
 
-    public async Task<IActionResult> Index(int page = 1, int limit = IPaginatedViewModel.DEFAULT_PAGE_LIMIT)
+    public async Task<IActionResult> Index(int page = 1, int limit = PaginatedViewModel.DEFAULT_PAGE_LIMIT)
     {
-        var query = _service.Query();
-        var totalCount = await query.CountAsync();
-        var pagination = new PaginationInfo(page, totalCount, limit);
-        var implications = await query.PaginateAsync(pagination);
+        var response = await _service.Query()
+            .ToResponsePageAsync(page, limit);
         var model = new TagImplicationListViewModel {
-            TagImplications = implications,
-            PaginationInfo = pagination
+            TagImplications = response.Items,
+            PaginationInfo = response.PaginationInfo
         };
         return View(model);
     }

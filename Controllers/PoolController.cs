@@ -20,15 +20,13 @@ public class PoolController : Controller
         _users = users;
     }
 
-    public async Task<IActionResult> Index(int page = 1, int limit = IPaginatedViewModel.DEFAULT_PAGE_LIMIT)
+    public async Task<IActionResult> Index(int page = 1, int limit = PaginatedViewModel.DEFAULT_PAGE_LIMIT)
     {
-        var query = _service.Query();
-        var total = await query.CountAsync();
-        var pagination = new PaginationInfo(page, total, limit);
-        var pools = await query.PaginateAsync(pagination);
+        var response = await _service.Query()
+            .ToResponsePageAsync(page, limit);
         var model = new PoolListViewModel {
-            Pools = pools,
-            PaginationInfo = pagination
+            Pools = response.Items,
+            PaginationInfo = response.PaginationInfo
         };
         return View(model);
     }

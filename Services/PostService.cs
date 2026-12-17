@@ -93,7 +93,7 @@ public class PostService
 
     public (IQueryable<Post>, int) QuerySearch(List<SearchTerm> terms)
     {
-        var limit = IPaginatedViewModel.DEFAULT_PAGE_LIMIT;
+        var limit = PaginatedViewModel.DEFAULT_PAGE_LIMIT;
         var posts = Query();
         foreach (var term in terms) {
             switch (term.Type) {

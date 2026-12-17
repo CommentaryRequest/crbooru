@@ -1,8 +1,8 @@
 namespace CRbooru.Models.ViewModels;
 
-public class MediaAssetListViewModel : IPaginatedViewModel
+public class MediaAssetListViewModel : PaginatedViewModel
 {
-    public required List<MediaAsset> MediaAssets { get; init; }
-    public required PaginationInfo PaginationInfo { get; init; }
-    public Dictionary<string, string> RouteValues { get; init; } = new();
+    public required IReadOnlyList<MediaAsset> MediaAssets { get; init; }
+    public override required PaginationInfo PaginationInfo { get; init; }
+    public override Dictionary<string, string> RouteValues { get; init; } = new();
 }

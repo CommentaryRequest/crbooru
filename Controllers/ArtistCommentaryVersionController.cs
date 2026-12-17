@@ -21,7 +21,7 @@ public class ArtistCommentaryVersionController : Controller
         _users = users;
     }
     
-    public async Task<IActionResult> Index(int? postId, int? updaterId, int page = 1, int limit = IPaginatedViewModel.DEFAULT_PAGE_LIMIT)
+    public async Task<IActionResult> Index(int? postId, int? updaterId, int page = 1, int limit = PaginatedViewModel.DEFAULT_PAGE_LIMIT)
     {
         int? commentaryId = null;
         if (postId != null) {
@@ -33,17 +33,11 @@ public class ArtistCommentaryVersionController : Controller
             commentaryId = commentary.Id;
         }
 
-        var query = _service.Query(commentaryId, updaterId);
-        var totalCount = await query.CountAsync();
-        var pagination = new PaginationInfo(page, totalCount, limit);
-        var commentaryVersions = await query
-            .AsSplitQuery()
-            .Include(c => c.ArtistCommentary.Post)
-                .ThenInclude(p => p.MediaAsset)
-            .PaginateAsync(pagination);
+        var response = await _service.Query(commentaryId, updaterId)
+            .ToResponsePageAsync(page, limit);
         var model = new ArtistCommentaryVersionListViewModel {
-            ArtistCommentaryVersions = commentaryVersions,
-            PaginationInfo = pagination
+            ArtistCommentaryVersions = response.Items,
+            PaginationInfo = response.PaginationInfo
         };
 
         if (postId != null) {

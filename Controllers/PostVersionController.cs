@@ -19,26 +19,21 @@ public class PostVersionController : Controller
         _users = users;
     }
 
-    public async Task<IActionResult> Index(int? postId, int? userId, int page = 1, int limit = IPaginatedViewModel.DEFAULT_PAGE_LIMIT)
+    public async Task<IActionResult> Index(int? postId, int? userId, int page = 1, int limit = PaginatedViewModel.DEFAULT_PAGE_LIMIT)
     {
-        var query = _service.Query(postId, userId)
-            .OrderByDescending(p => p.Id);
-        var totalCount = await query.CountAsync();
-        var pagination = new PaginationInfo(page, totalCount, limit);
-        var postVersions = await query.PaginateAsync(pagination);
+        var response = await _service.Query(postId, userId)
+            .ToResponsePageAsync(page, limit);
 
         var model = new PostVersionListViewModel {
-            Versions = postVersions,
+            Versions = response.Items,
             PostId = postId,
-            User = userId == null ? null : postVersions[0].User,
-            PaginationInfo = pagination
+            User = userId == null ? null : response.Items[0].User,
+            PaginationInfo = response.PaginationInfo
         };
-        if (postId != null) {
-            model.RouteValues["postid"] = postId.ToString()!;
-        }
-        if (userId != null) {
-            model.RouteValues["userid"] = userId.ToString()!;
-        }
+        
+        model.SetOptionalRouteValue("postid", postId);
+        model.SetOptionalRouteValue("userid", userId);
+        
         return View(model);
     }
 
