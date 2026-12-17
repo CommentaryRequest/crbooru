@@ -41,7 +41,7 @@ public class PostVersionService
             query = query.Where(v => v.UserId == userId);
         }
 
-        return query;
+        return query.OrderByDescending(v => v.Id);
     }
 
     public List<PostVersion> List(int? postId, int? userId, bool orderAscending = false)

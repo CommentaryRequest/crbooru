@@ -32,7 +32,7 @@ public class ArtistCommentaryVersionService
             query = query.Where(a => a.UpdaterId == updaterId);
         }
 
-        return query;
+        return query.OrderByDescending(a => a.Id);
     }
 
     public async Task<List<ArtistCommentaryVersion>> List(int? commentaryId, int? updaterId)
