@@ -4,7 +4,9 @@ public enum ServiceStatus
 {
     Ok,
     NotFound,
-    Invalid
+    Invalid,
+    Duplicate,
+    Forbid
 }
 
 public class ServiceResult
@@ -39,6 +41,23 @@ public class ServiceResult<T> : ServiceResult where T : notnull
     {
         return new ServiceResult<T> {
             Status = ServiceStatus.Ok,
+            Message = message,
+            Value = value
+        };
+    }
+
+    public new static ServiceResult<T> Fail(ServiceStatus status, string? message = null)
+    {
+        return new ServiceResult<T> {
+            Status = status,
+            Message = message,
+        };
+    }
+
+    public static ServiceResult<T> Fail(ServiceStatus status, string? message, T value)
+    {
+        return new ServiceResult<T> {
+            Status = status,
             Message = message,
             Value = value
         };

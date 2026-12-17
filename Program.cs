@@ -42,6 +42,7 @@ builder.Services.AddScoped<UploadService>();
 builder.Services.AddScoped<UploadMediaAssetService>();
 builder.Services.AddScoped<PostService>();
 builder.Services.AddScoped<PostUpdateService>();
+builder.Services.AddScoped<PostCreateService>();
 builder.Services.AddScoped<PostVersionService>();
 builder.Services.AddScoped<PoolService>();
 builder.Services.AddScoped<PoolUpdateService>();

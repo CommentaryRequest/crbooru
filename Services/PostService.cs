@@ -12,16 +12,14 @@ public record TagDiff(string[]? Added, string[]? Removed);
 public class PostService
 {
     private readonly CRbooruContext _context;
-    private readonly UploadMediaAssetService _uploadMediaAssets;
     private readonly PostVersionService _versions;
     private readonly PostUpdateService _postUpdate;
     private readonly PoolUpdateService _poolUpdate;
     private readonly UserService _users;
 
-    public PostService(CRbooruContext context, UploadMediaAssetService uploadMediaAssets, PostVersionService versions, PostUpdateService postUpdate, PoolUpdateService poolUpdate, UserService users)
+    public PostService(CRbooruContext context, PostVersionService versions, PostUpdateService postUpdate, PoolUpdateService poolUpdate, UserService users)
     {
         _context = context;
-        _uploadMediaAssets = uploadMediaAssets;
         _versions = versions;
         _postUpdate = postUpdate;
         _poolUpdate = poolUpdate;
@@ -236,36 +234,5 @@ public class PostService
                 )
             );
         }
-    }
-
-    public async Task<Post> CreateAsync(User uploader, PostFormModel form)
-    {
-        var uma = await _uploadMediaAssets.Get(form.UploadMediaAssetId);
-        if (uma == null) {
-            throw new ArgumentException($"Upload media asset #{form.UploadMediaAssetId} not found");
-        }
-
-        var mediaAsset = uma.MediaAsset;
-        
-        if (form.Parent != null) {
-            var parentPost = await Get((int)form.Parent);
-            if (parentPost == null) {
-                throw new ArgumentException($"Parent post #{form.Parent} not found");
-            }
-        }
-
-        string[] tags = TagParser.SplitTags(form.TagString);
-
-        Post post = new Post(uploader, mediaAsset, form.Rating, form.Source, form.Parent);
-        PostUpdateResult updateResult = await _postUpdate.UpdateTags(post, tags);
-        _context.Posts.Add(post);
-
-        await _context.SaveChangesAsync();
-
-        await _poolUpdate.UpdatePostPoolsAsync(uploader, post.Id, updateResult.PoolUpdate);
-
-        await _versions.Add(new PostVersion(post.Id, uploader.Id, updateResult.TagDiff.Added, null, post.Rating, post.Source, true, post.ParentId, true));
-
-        return post;
     }
 }

@@ -13,21 +13,17 @@ public class PostController : Controller
 {
     private readonly PostService _service;
     private readonly UserService _users;
-    private readonly UploadService _uploads;
-    private readonly MediaAssetService _mediaAssets;
-    private readonly UploadMediaAssetService _uploadMediaAssets;
     private readonly PoolPostService _poolPosts;
     private readonly ArtistCommentaryService _commentaries;
+    private readonly PostCreateService _postCreate;
 
-    public PostController(PostService service, UserService users, UploadService uploads, MediaAssetService mediaAssets, UploadMediaAssetService uploadMediaAssets, PoolPostService poolPosts, ArtistCommentaryService commentaries)
+    public PostController(PostService service, UserService users, PoolPostService poolPosts, ArtistCommentaryService commentaries, PostCreateService postCreate)
     {
         _service = service;
         _users = users;
-        _uploads = uploads;
-        _mediaAssets = mediaAssets;
-        _uploadMediaAssets = uploadMediaAssets;
         _poolPosts = poolPosts;
         _commentaries = commentaries;
+        _postCreate = postCreate;
     }
 
     public async Task<IActionResult> Index(string tags = "", int page = 1, int limit = PaginatedViewModel.DEFAULT_PAGE_LIMIT)
@@ -88,61 +84,27 @@ public class PostController : Controller
     [HttpPost("new")]
     public async Task<IActionResult> Create(NewPostFormModel model)
     {
-        // TODO
-        
         var currentUser = await _users.GetCurrentUser(this.User);
         if (currentUser == null) {
             return RedirectToAction("Login", "User");
         }
 
-        // Check if the upload exists and the user can access it
-        var upload = await _uploads.Get(model.UploadId);
-        if (upload == null) {
-            return BadRequest($"Upload {model.UploadId} does not exist");
-        }
-        if (!currentUser.IsAdmin() && upload.Uploader.Id != currentUser.Id) {
-            return Unauthorized();
-        }
+        var result = await _postCreate.CreateAsync(currentUser, model);
+        this.SetResultMessage(result);
 
-        // Check if the asset exists
-        var uma = await _uploadMediaAssets.Get(model.UploadMediaAssetId);
-        if (uma == null) {
-            return BadRequest($"Upload media asset {model.UploadMediaAssetId} does not exist");
-        }
-
-        // Check if this asset has already been uploaded
-        var existingPost = await _service.ByMediaAsset(uma.MediaAssetId);
-        if (existingPost != null) {
-            TempData["Information"] = $"Duplicate of post #{existingPost.Id}";
-            return RedirectToAction("Show", new { id = existingPost.Id });
-        }
-
-        // Validate tags
-        foreach (var tag in TagParser.SplitTags(model.TagString)) {
-            try {
-                TagParser.ValidateTagName(tag);
-            } catch (TagValidationException exc) {
-                TempData["Error"] = $"Tag validation failed: {exc.Message}";
-                return RedirectToAction("Show", "Upload", new { id = upload.Id });
-            }
+        if (result.Status == ServiceStatus.Forbid) {
+            return Forbid();
         }
         
-        // Create the post
-        try {
-            var post = await _service.CreateAsync(currentUser, model);
-            
-            // Add a commentary to the post, if present
-            if (model.HasCommentary()) {
-                await _commentaries.CreateOrUpdateAsync(currentUser, post.Id, model.OriginalTitle, model.OriginalDescription, model.TranslatedTitle, model.TranslatedDescription);
-            }
-            
-            return RedirectToAction("Show", new { id = post.Id });
-        } catch (Exception exc) {
-            TempData["Error"] = exc.Message;
-            // TODO properly log shit
-            Console.WriteLine($"error posting: {exc}");
-            return RedirectToAction("Show", "Upload", new { id = upload.Id });
+        if (result.Status == ServiceStatus.Duplicate) {
+            return RedirectToAction("Show", new { id = result.Value!.Id });
         }
+        
+        if (!result.Success) {
+            return RedirectToAction("Show", "Upload", new { id = model.UploadId });
+        }
+            
+        return RedirectToAction("Show", new { id = result.Value!.Id });
     }
 
     [HttpPost("edit")]
