@@ -48,8 +48,6 @@ public class PostController : Controller
 
         var response = await postQuery.ToResponsePageAsync(page, limit);
 
-        var total = await postQuery.CountAsync();
-
         var relatedTags = response.Items
             .SelectMany(p => p.Tags)
             .GroupBy(t => t.Id)
