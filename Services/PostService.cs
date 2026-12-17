@@ -172,7 +172,7 @@ public class PostService
             .OrderByDescending(p => p.Id), limit);
     }
 
-    public async Task EditAsync(User editor, Post post, PostFormModel form)
+    public async Task<ServiceResult> EditAsync(User editor, Post post, PostFormModel form)
     {
         PostRating? oldRating = post.Rating;
         string? oldSource = post.Source;
@@ -184,7 +184,12 @@ public class PostService
         post.ParentId = form.Parent;
 
         // Update the post
-        PostUpdateResult postUpdate = await _postUpdate.UpdateTags(post, TagParser.SplitTags(form.TagString));
+        PostUpdateResult postUpdate;
+        try {
+            postUpdate = await _postUpdate.UpdateTags(post, TagParser.SplitTags(form.TagString));
+        } catch (TagValidationException exc) {
+            return ServiceResult.Fail(ServiceStatus.Invalid, $"Tag validation failed: {exc.Message}");
+        }
 
         if (post.ParentId == post.Id) {
             post.ParentId = null;
@@ -208,6 +213,8 @@ public class PostService
                 oldParent != post.ParentId
             )
         );
+
+        return ServiceResult.Ok();
     }
 
     public async Task UpdateImplicationsAsync(TagImplication implication)

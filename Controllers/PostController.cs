@@ -158,11 +158,8 @@ public class PostController : Controller
             return NotFound();
         }
 
-        try {
-            await _service.EditAsync(currentUser, post, model);
-        } catch (TagValidationException exc) {
-            TempData["Error"] = $"Tag validation failed: {exc.Message}";
-        }
+        var result = await _service.EditAsync(currentUser, post, model);
+        this.SetResultMessage(result);
         return RedirectToAction("Show", new { id = post.Id });
     }
 }

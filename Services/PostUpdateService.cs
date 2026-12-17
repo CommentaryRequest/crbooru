@@ -130,7 +130,6 @@ public class PostUpdateService
                     removedTagNames = removedTagNames.Where(n => n != tag.Name);
                     continue;
                 }
-            } else {
             }
         }
 
