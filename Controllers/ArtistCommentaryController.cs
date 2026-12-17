@@ -31,6 +31,6 @@ public class ArtistCommentaryController : Controller
             TempData["Error"] = exc.Message;
         }
 
-        return RedirectToAction("Show", "Post", new { id = postId});
+        return RedirectToAction("Show", "Post", new { id = postId });
     }
 }
