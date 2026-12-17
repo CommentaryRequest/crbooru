@@ -24,16 +24,6 @@ public class TagImplicationService
             .Include(t => t.Consequent);
     }
 
-    public async Task<List<TagImplication>> ListAsync()
-    {
-        return await Query().ToListAsync();
-    }
-
-    public async Task<TagImplication?> GetAsync(int id)
-    {
-        return await Query().FirstOrDefaultAsync(t => t.Id == id);
-    }
-
     public async Task<List<TagImplication>> ByAntecedent(int id)
     {
         return await Query().Where(t => t.AntecedentId == id).ToListAsync();
