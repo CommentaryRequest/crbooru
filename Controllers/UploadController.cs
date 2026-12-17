@@ -96,7 +96,7 @@ public class UploadController : Controller
         }
 
         if (!currentUser.IsAdmin() && currentUser.Id != upload.Uploader.Id) {
-            return Unauthorized();
+            return Forbid();
         }
 
         if (upload.UploadMediaAssets.Count() == 1) {
@@ -130,11 +130,7 @@ public class UploadController : Controller
         }
 
         if (!currentUser.IsAdmin() && currentUser.Id != upload.Uploader.Id) {
-            return Unauthorized();
-        }
-
-        if (!upload.UploadMediaAssets.Any()) {
-            return NotFound();
+            return Forbid();
         }
 
         var uploadMediaAsset = upload.UploadMediaAssets.FirstOrDefault(m => m.Id == mediaAssetId);
