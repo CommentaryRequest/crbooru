@@ -1,31 +1,19 @@
+using ASP;
 using Microsoft.EntityFrameworkCore;
 using CRbooru.Data;
 using CRbooru.Models;
 
 namespace CRbooru.Services;
 
-public class TagImplicationException : Exception
-{
-    public TagImplicationException() : base()
-    {
-    }
-
-    public TagImplicationException(string message) : base(message)
-    {
-    }
-
-    public TagImplicationException(string message, Exception innerException) : base(message, innerException)
-    {
-    }
-}
-
 public class TagImplicationService
 {
     private readonly CRbooruContext _context;
+    private readonly TagService _tags;
 
-    public TagImplicationService(CRbooruContext context)
+    public TagImplicationService(CRbooruContext context, TagService tags)
     {
         _context = context;
+        _tags = tags;
     }
 
     public IQueryable<TagImplication> Query()
@@ -84,22 +72,22 @@ public class TagImplicationService
         return false;
     }
 
-    public async Task<TagImplication> AddAsync(Tag antecedent, Tag consequent)
+    public async Task<ServiceResult<TagImplication>> AddAsync(Tag antecedent, Tag consequent)
     {
         if (antecedent.Id == consequent.Id) {
-            throw new TagImplicationException("Cannot imply a tag to itself");
+            return ServiceResult<TagImplication>.Fail(ServiceStatus.Invalid, "Cannot imply a tag to itself");
         }
 
         if (antecedent.Category != consequent.Category) {
-            throw new TagImplicationException("Cannot imply tags with different categories");
+            return ServiceResult<TagImplication>.Fail(ServiceStatus.Invalid, "Cannot imply tags with different categories");
         }
 
         if (Query().Any(t => t.AntecedentId == antecedent.Id && t.ConsequentId == consequent.Id)) {
-            throw new TagImplicationException("Implication already exists");
+            return ServiceResult<TagImplication>.Fail(ServiceStatus.Duplicate, "Implication already exists");
         }
 
         if (await HasLoopedImplications(antecedent, consequent)) {
-            throw new TagImplicationException("Implication would create a loop");
+            return ServiceResult<TagImplication>.Fail(ServiceStatus.Invalid, "Implication would create a loop");
         }
 
         var implication = new TagImplication {
@@ -109,6 +97,14 @@ public class TagImplicationService
         _context.TagImplications.Add(implication);
         await _context.SaveChangesAsync();
 
-        return implication;
+        return ServiceResult<TagImplication>.Ok(implication);
+    }
+
+    public async Task<ServiceResult<TagImplication>> AddAsync(string antecedentName, string consequentName)
+    {
+        var tags = await _tags.ResolveTags([antecedentName, consequentName]);
+        var antecedent = tags.ElementAt(0);
+        var consequent = tags.ElementAt(1);
+        return await AddAsync(antecedent, consequent);
     }
 }
