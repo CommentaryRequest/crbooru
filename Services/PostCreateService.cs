@@ -86,6 +86,6 @@ public class PostCreateService
             await _commentaries.CreateOrUpdateAsync(uploader, post.Id, form.OriginalTitle, form.OriginalDescription, form.TranslatedTitle, form.TranslatedDescription);
         }
 
-        return ServiceResult<Post>.Ok(post);
+        return ServiceResult<Post>.Ok(post, PostNoticeBuilder.BuildPostNotice(updateResult.TagDiff.NewTags));
     }
 }

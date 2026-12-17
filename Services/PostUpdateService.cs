@@ -14,6 +14,12 @@ public record MetaTagResult(
     PoolUpdate PoolUpdate
 );
 
+public record TagDiff(
+    string[]? Added,
+    string[]? Removed,
+    string[]? NewTags
+);
+
 public record PostUpdateResult(
     TagDiff TagDiff,
     PoolUpdate PoolUpdate
@@ -83,6 +89,7 @@ public class PostUpdateService
 
         var addedTags = (await _tags.ResolveTags(addedTagNames)).ToList();
         var removedTags = (await _tags.ResolveTags(removedTagNames)).ToList();
+        List<Tag> newTags = [];
 
         foreach (var tag in addedTagNames.Concat(removedTagNames)) {
             TagParser.ValidateTagName(tag);
@@ -96,6 +103,9 @@ public class PostUpdateService
             }
 
             tag.PostCount++;
+            if (tag.PostCount == 1) {
+                newTags.Add(tag);
+            }
 
             var implications = await _tagImplications.ByAntecedent(tag.Id);
             foreach (var implication in implications) {
@@ -137,6 +147,8 @@ public class PostUpdateService
             tag.PostCount--;
         }
 
+        newTags = newTags.Where(t => !removedTags.Contains(t)).ToList();
+
         post.Tags = post.Tags.Concat(addedTags).ToList();
         post.Tags = post.Tags.Where(tag => !removedTagNames.Contains(tag.Name)).ToList();
 
@@ -150,7 +162,8 @@ public class PostUpdateService
 
         return new(
             addedTags.Count == 0 ? null : addedTags.Select(t => t.Name).ToArray(),
-            removedTags.Count == 0 ? null : removedTags.Select(t => t.Name).ToArray()
+            removedTags.Count == 0 ? null : removedTags.Select(t => t.Name).ToArray(),
+            newTags.Count == 0 ? null : newTags.Select(t => t.Name).ToArray()
         );
     }
 
@@ -181,7 +194,7 @@ public class PostUpdateService
         var currentTags = post.Tags.Select(tag => tag.Name).AsEnumerable();
         var removedTags = currentTags.Except(newTags);
         var addedTags = newTags.Except(currentTags).Except(removedTags).ToList();
-
+        
         return new(
             await UpdateTags(post, addedTags, removedTags),
             metaTagResult.PoolUpdate

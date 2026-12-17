@@ -7,8 +7,6 @@ using CRbooru.Models.ViewModels;
 
 namespace CRbooru.Services;
 
-public record TagDiff(string[]? Added, string[]? Removed);
-
 public class PostService
 {
     private readonly CRbooruContext _context;
@@ -212,7 +210,7 @@ public class PostService
             )
         );
 
-        return ServiceResult.Ok();
+        return ServiceResult.Ok(PostNoticeBuilder.BuildPostNotice(postUpdate.TagDiff.NewTags));
     }
 
     public async Task UpdateImplicationsAsync(TagImplication implication)
