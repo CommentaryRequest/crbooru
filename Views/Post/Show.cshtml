@@ -168,7 +168,7 @@
                             <h4>@Model.Commentary.OriginalTitle</h4>
                         }
                         @if (Model.Commentary.HasOriginalDescription()) {
-                            <p>@Model.Commentary.OriginalDescription</p>
+                            <p class="pre-line">@Model.Commentary.OriginalDescription</p>
                         }
                     </div>
                 }
@@ -180,7 +180,7 @@
                         }
 
                         @if (Model.Commentary.HasTranslatedDescription()) {
-                            <p>@Model.Commentary.TranslatedDescription</p>
+                            <p class="pre-line">@Model.Commentary.TranslatedDescription</p>
                         }
                     </div>
                 }

@@ -156,3 +156,7 @@ a:hover {
 #tag-counter {
     float: right;
 }
+
+.pre-line {
+    white-space: pre-line;
+}
