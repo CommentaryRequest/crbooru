@@ -41,9 +41,15 @@
                 </text>
                 break;
             case "Upload":
+                <text>
+                <a asp-controller="Upload" asp-action="Index">My Uploads</a>
+                | <a asp-controller="Upload" asp-action="ShowCreate">Upload</a>
+                </text>
+                break;
             case "MediaAsset":
                 <text>
-                <a asp-controller="Upload" asp-action="ShowCreate">Upload</a>
+                <a asp-controller="MediaAsset" asp-action="Index">Listing</a>
+                | <a asp-controller="Upload" asp-action="ShowCreate">Upload</a>
                 </text>
                 break;
             case "PostVersion":
