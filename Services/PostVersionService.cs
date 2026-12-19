@@ -22,7 +22,8 @@ public class PostVersionService
             .Include(v => v.User)
             .Include(v => v.Post)
             .Include(v => v.Post.MediaAsset)
-            .Include(v => v.Post.Tags);
+            .Include(v => v.Post.Tags)
+            .Include(v => v.Post.Uploader);
     }
 
     public async Task<PostVersion?> Get(int id)
