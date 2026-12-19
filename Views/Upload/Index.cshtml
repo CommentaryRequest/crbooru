@@ -7,9 +7,25 @@
 
 <div class="post-list">
     @foreach (var upload in Model.Uploads) {
-        <a asp-controller="Upload" asp-action="Show" asp-route-id="@upload.Id" class="post-thumbnail">
-            <partial name="_MediaAssetThumbnail" model="upload.UploadMediaAssets[0].MediaAsset" />
-        </a>
+        <div class="upload-thumbnail">
+            <a asp-controller="Upload" asp-action="Show" asp-route-id="@upload.Id" class="post-thumbnail">
+                <partial name="_MediaAssetThumbnail" model="upload.UploadMediaAssets[0].MediaAsset" />
+            </a>
+            @{
+                var assetCount = upload.UploadMediaAssets.Count;
+                if (assetCount == 1 && upload.UploadMediaAssets[0].MediaAsset.Post != null) {
+                    var postId = upload.UploadMediaAssets[0].MediaAsset.Post.Id;
+                    <span>
+                        <a asp-controller="Post" asp-action="Show" asp-route-id="@postId">post #@postId</a>
+                    </span>
+                } else if (assetCount > 1) {
+                    var postedCount = upload.UploadMediaAssets.Where(u => u.MediaAsset.Post != null).Count();
+                    <span>
+                        @postedCount/@assetCount posted
+                    </span>
+                }
+            }
+        </div>
     }
 </div>
 

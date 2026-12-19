@@ -92,6 +92,11 @@ public class CRbooruContext : DbContext
             .HasOne(p => p.Commentary)
             .WithOne(c => c.Post)
             .HasForeignKey<ArtistCommentary>(c => c.PostId);
+
+        modelBuilder.Entity<Post>()
+            .HasOne(p => p.MediaAsset)
+            .WithOne(m => m.Post)
+            .HasForeignKey<Post>(p => p.MediaAssetId);
     }
 
     public DbSet<MediaAsset> MediaAssets { get; set; }

@@ -254,7 +254,8 @@ namespace CRbooru.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MediaAssetId");
+                    b.HasIndex("MediaAssetId")
+                        .IsUnique();
 
                     b.HasIndex("ParentId");
 
@@ -527,8 +528,8 @@ namespace CRbooru.Migrations
             modelBuilder.Entity("CRbooru.Models.Post", b =>
                 {
                     b.HasOne("CRbooru.Models.MediaAsset", "MediaAsset")
-                        .WithMany()
-                        .HasForeignKey("MediaAssetId")
+                        .WithOne("Post")
+                        .HasForeignKey("CRbooru.Models.Post", "MediaAssetId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -630,6 +631,11 @@ namespace CRbooru.Migrations
                         .HasForeignKey("TagsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("CRbooru.Models.MediaAsset", b =>
+                {
+                    b.Navigation("Post");
                 });
 
             modelBuilder.Entity("CRbooru.Models.Post", b =>

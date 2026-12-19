@@ -20,6 +20,7 @@ public class UploadService
         return _context.Uploads
             .Include(u => u.UploadMediaAssets)
                 .ThenInclude(u => u.MediaAsset)
+                    .ThenInclude(m => m.Post)
             .Include(u => u.Uploader)
             .OrderByDescending(u => u.Id);
     }
@@ -29,6 +30,7 @@ public class UploadService
         return _context.Uploads
             .Include(u => u.UploadMediaAssets)
                 .ThenInclude(u => u.MediaAsset)
+                    .ThenInclude(m => m.Post)
             .FirstOrDefaultAsync(u => u.Id == id);
     }
 

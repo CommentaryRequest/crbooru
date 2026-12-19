@@ -13,6 +13,7 @@ public class Post
     public int Id { get; private set; }
     public User Uploader { get; private set; } = null!;
     public MediaAsset MediaAsset { get; init; } = null!;
+    public int MediaAssetId { get; init; }
     public ICollection<Tag> Tags { get; set; } = new List<Tag>();
     public PostRating Rating { get; set; } = PostRating.General;
     public string? Source { get; set; } = "";
