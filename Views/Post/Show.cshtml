@@ -159,11 +159,35 @@
         <img src="@sampleVariant.Path">
 
         @if (Model.Commentary != null && !Model.Commentary.Empty()) {
+            var hasOriginal = Model.Commentary.HasOriginal();
+            var hasTranslated = Model.Commentary.HasTranslated();
+            var defaultTab = hasTranslated ? "translated" : "original";
+
             <div id="artist-commentary">
                 <h3>Artist commentary</h3>
-                @if (Model.Commentary.HasOriginal()) {
-                    <div id="original-commentary" class="commentary-section">
-                        <h4>Original</h4>
+
+                <div class="commentary-tabs">
+                @if (hasOriginal) {
+                        <button type="button"
+                                class="commentary-tab"
+                                data-tab="original">
+                            Original
+                        </button>
+                }
+
+                @if (hasTranslated) {
+                        <button type="button"
+                                class="commentary-tab active"
+                                data-tab="translated">
+                            Translated
+                        </button>
+                }
+                </div>
+
+                @if (hasOriginal) {
+                    <div id="original-commentary"
+                         class="commentary-section"
+                         hidden="@(defaultTab != "original" ? "hidden" : null)">
                         @if (Model.Commentary.HasOriginalTitle()) {
                             <h4>@Model.Commentary.OriginalTitle</h4>
                         }
@@ -172,13 +196,14 @@
                         }
                     </div>
                 }
-                @if (Model.Commentary.HasTranslated()) {
-                    <div id="translated-commentary" class="commentary-section">
-                        <h4>Translated</h4>
+
+                @if (hasTranslated) {
+                    <div id="translated-commentary"
+                         class="commentary-section"
+                         hidden="@(defaultTab != "translated" ? "hidden" : null)">
                         @if (Model.Commentary.HasTranslatedTitle()) {
                             <h4>@Model.Commentary.TranslatedTitle</h4>
                         }
-
                         @if (Model.Commentary.HasTranslatedDescription()) {
                             <p class="pre-line">@Model.Commentary.TranslatedDescription</p>
                         }
@@ -206,11 +231,11 @@
                     <input type="submit" value="Submit">
                 </form>
             </div>
-        }
-        else {
+        } else {
             <p><a asp-controller="User" asp-action="Login">Log in</a> to edit posts.</p>
         }
     </div>
 </div>
 
 <script src="/js/post_show.js"></script>
+<script src="/js/commentary_tabs.js"></script>

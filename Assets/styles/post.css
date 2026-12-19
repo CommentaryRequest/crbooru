@@ -62,7 +62,6 @@
 
 #artist-commentary {
     border: 1px solid black;
-    border-radius: 3px;
     padding: 0.3rem;
     width: fit-content;
 }
@@ -79,7 +78,6 @@
 .commentary-section {
     background-color: #eee;
     border: 1px solid lightgrey;
-    border-radius: 3px;
     padding: 0.05rem;
 }
 
@@ -87,4 +85,27 @@
     display: flex;
     justify-content: space-between;
     width: 100%;
+}
+
+.commentary-tabs {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.commentary-tab {
+    cursor: pointer;
+    border-top: 1px solid grey;
+    border-left: 1px solid grey;
+    border-right: 1px solid grey;
+    border-bottom: 0px solid grey;
+    background: transparent;
+    color: inherit;
+}
+
+.commentary-tab.active {
+    background: #eee;
+}
+
+.commentary-section[hidden] {
+    display: none;
 }
