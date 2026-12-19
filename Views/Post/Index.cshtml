@@ -14,7 +14,8 @@
         <h4>Tags</h4>
         <ul>
             @foreach (var tag in (IEnumerable<Tag>)(Model.RelatedTags)) {
-                <li><partial name="_TagLinkCount" model="tag" /></li>
+                var viewModel = new TagLinkViewModel(Model.SearchQuery, tag);
+                <li><partial name="_TagLinkCount" model="viewModel" /></li>
             }
         </ul>
     </div>

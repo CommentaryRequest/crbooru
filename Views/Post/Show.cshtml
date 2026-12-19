@@ -33,7 +33,8 @@
             <h4 class="category-heading">@categoryName</h4>
             <ul>
             @foreach (var tag in tagList) {
-                <li><partial name="_TagLinkCount" model="tag" /></li>
+                var viewModel = new TagLinkViewModel("", tag);
+                <li><partial name="_TagLinkCount" model="viewModel" /></li>
             }
             </ul>
         }

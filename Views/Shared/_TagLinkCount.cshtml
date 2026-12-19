@@ -1,2 +1,4 @@
-@model Tag
-<a asp-controller="Post" asp-action="Index" asp-route-tags="@Model.Name" class="tag-@(Model.Category.ToString().ToLowerInvariant())">@Model.DisplayName()</a> (@Model.PostCount)
+@model TagLinkViewModel
+<a asp-controller="Post" asp-action="Index" asp-route-tags="@Model.Query @Model.Tag.Name">+</a>
+<a asp-controller="Post" asp-action="Index" asp-route-tags="@Model.Query -@Model.Tag.Name">-</a>
+<a asp-controller="Post" asp-action="Index" asp-route-tags="@Model.Tag.Name" class="tag-@(Model.Tag.Category.ToString().ToLowerInvariant())">@Model.Tag.DisplayName()</a> (@Model.Tag.PostCount)
