@@ -30,20 +30,22 @@
 .post-notice {
     padding: 0.5rem;
     margin-bottom: 5px;
-    border-radius: 10px;
     width: 95%;
 }
 
 #parent-notice {
-    background-color: #ffd5a8;
+    background: linear-gradient(#fce4ca, #ffc98f);
+    border: 2px solid orange;
 }
 
 #child-notice {
-    background-color: #a6ffbe;
+    background: linear-gradient(#c9ffd8, #82faa2);
+    border: 2px solid lime;
 }
 
 #sample-notice {
-    background-color: #c3ddff;    
+    background: linear-gradient(#c3ddff, #90bffc);
+    border: 2px solid skyblue;
 }
 
 #pool-notice {
