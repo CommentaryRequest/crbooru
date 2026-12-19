@@ -4,6 +4,7 @@ using Microsoft.Extensions.FileProviders;
 using CRbooru.Models;
 using CRbooru.Data;
 using CRbooru.Services;
+using CRbooru.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -59,6 +60,9 @@ builder.Services.AddAuthentication("CRbooruSession")
     {
         options.LoginPath = "/users/login";
     });
+
+// Configuration
+builder.Services.Configure<SiteSettings>(builder.Configuration.GetSection("Site"));
 
 var app = builder.Build();
 

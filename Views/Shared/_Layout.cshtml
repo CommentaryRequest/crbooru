@@ -4,14 +4,14 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] | CRbooru</title>
+    <title>@ViewData["Title"] | @Site.Value.Name</title>
     <script type="importmap"></script>
     <script src="/js/shortcuts.js"></script>
     <link rel="stylesheet" href="/styles/common.css">
     <link rel="stylesheet" href="/styles/@(ViewData["Controller"].ToString().ToLowerInvariant()).css">
 </head>
 <body>
-    <h1>CRbooru</h1>
+    <h1>@Site.Value.Name</h1>
     @if (User.Identity?.IsAuthenticated != true) {
         <a asp-controller="User" asp-action="Login">Login</a>
     } else {
