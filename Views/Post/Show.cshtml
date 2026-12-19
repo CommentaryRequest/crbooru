@@ -33,7 +33,7 @@
             <h4 class="category-heading">@categoryName</h4>
             <ul>
             @foreach (var tag in tagList) {
-                var viewModel = new TagLinkViewModel("", tag);
+                var viewModel = new TagLinkViewModel(Model.Tags, tag);
                 <li><partial name="_TagLinkCount" model="viewModel" /></li>
             }
             </ul>
@@ -47,6 +47,13 @@
 
 <div id="post-view">
     <div id="post-sidebar">
+        <div id="search-bar">
+            <h4>Search</h4>
+            <form asp-controller="Post" asp-action="Index" method="get">
+                <input type="text" name="tags" value="@Model.Tags" data-shortcut="q">
+                <input type="submit" value="Search">
+            </form>
+        </div>
         <div id="tag-list">
             <h3>Tags (@Model.Post.Tags.Count())</h3>
             @{
@@ -124,6 +131,7 @@
 
         @if (Model.Post.Parent != null) {
             var siblingCount = Model.Post.Parent.Children.Count() - 1;
+            var parentViewModel = new PostThumbnailViewModel(Model.Post.Parent, $"parent:{Model.Post.Parent.Id}");
             <div id="parent-notice" class="post-notice">
                 This post belongs to a <a asp-action="Index" asp-route-tags="parent:@Model.Post.ParentId">parent</a>
                 @if (siblingCount > 0) {
@@ -131,21 +139,24 @@
                 }
                 :
                 <div class="thumbnail-row">
-                    <div class="thumbnail-small"><partial name="_PostThumbnail" model="Model.Post.Parent"/></div>
+                    <div class="thumbnail-small"><partial name="_PostThumbnail" model="parentViewModel"/></div>
                     @foreach (var sibling in Model.Post.Parent.Children) {
-                        <div class="thumbnail-small"><partial name="_PostThumbnail" model="sibling"/></div>
+                        var siblingViewModel = new PostThumbnailViewModel(sibling, $"parent:{Model.Post.Parent.Id}");
+                        <div class="thumbnail-small"><partial name="_PostThumbnail" model="siblingViewModel"/></div>
                     }
                 </div>
             </div>
         }
         @if (Model.Post.Children.Count() != 0) {
             var childCount = Model.Post.Children.Count();
+            var parentViewModel = new PostThumbnailViewModel(Model.Post, $"parent:{Model.Post.Id}");
             <div id="child-notice" class="post-notice">
                 This post has <a asp-action="Index" asp-route-tags="parent:@Model.Post.Id">@childCount child@(childCount == 1 ? "" : "ren")</a>:
                 <div class="thumbnail-row">
-                    <div class="thumbnail-small"><partial name="_PostThumbnail" model="Model.Post"/></div>
+                    <div class="thumbnail-small"><partial name="_PostThumbnail" model="parentViewModel"/></div>
                     @foreach (var sibling in Model.Post.Children) {
-                        <div class="thumbnail-small"><partial name="_PostThumbnail" model="sibling"/></div>
+                        var siblingViewModel = new PostThumbnailViewModel(sibling, $"parent:{Model.Post.Id}");
+                        <div class="thumbnail-small"><partial name="_PostThumbnail" model="siblingViewModel"/></div>
                     }
                 </div>
             </div>

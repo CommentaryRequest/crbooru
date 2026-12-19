@@ -39,7 +39,8 @@
     <h2>Recent Posts:</h2>
     <div class="post-list">
     @foreach (var post in Model.RecentPosts) {
-    <partial name="_PostThumbnail" model="post" />
+        var viewModel = new PostThumbnailViewModel(post, $"user:{Model.User.Name}");
+        <partial name="_PostThumbnail" model="viewModel" />
     }
     </div>
 }

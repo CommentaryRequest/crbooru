@@ -42,8 +42,9 @@
     @for (var i = 0; i < Model.ArtistCommentaryVersions.Count; i++) {
         var version = Model.ArtistCommentaryVersions[i];
         var first = i == 0;
+        var viewModel = new PostThumbnailViewModel(version.ArtistCommentary.Post, "");
         <tr>
-            <td><div class="thumbnail-small"><partial name="_PostThumbnail" model="version.ArtistCommentary.Post" /></div></td>
+            <td><div class="thumbnail-small"><partial name="_PostThumbnail" model="viewModel" /></div></td>
             <td>
                 @{
                     RenderChange("original title", version.NewOriginalTitle, version.OriginalTitleChanged, first);

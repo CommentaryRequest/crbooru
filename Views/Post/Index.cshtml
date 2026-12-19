@@ -22,11 +22,12 @@
     <div id="post-list-gallery">
         <div class="post-list">
             @foreach (var post in Model.Posts) {
-            <partial name="_PostThumbnail" model="post" />
+                var viewModel = new PostThumbnailViewModel(post, Model.SearchQuery);
+                <partial name="_PostThumbnail" model="viewModel" />
             }
 
             @if (Model.Posts.Count == 0) {
-            <p>Nobody here but us chickens!</p>
+                <p>Nobody here but us chickens!</p>
             }
         </div>
 

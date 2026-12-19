@@ -1,7 +1,7 @@
-@model Post
+@model PostThumbnailViewModel
 @using CRbooru.Logical
-<div class="post-thumbnail @if (Model.Children.Any()) {<text>post-parent</text>} @if (Model.Parent != null) {<text>post-child</text>}">
-    <a asp-controller="Post" asp-action="Show" asp-route-id="@Model.Id" title="@(TagParser.BuildTagString(Model.Tags))user:@Model.Uploader.Name rating:@Model.Rating.ToString().ToLowerInvariant()[0] source:@Model.Source">
-        <partial name="_MediaAssetThumbnail" model="Model.MediaAsset" />
+<div class="post-thumbnail @if (Model.Post.Children.Any()) {<text>post-parent</text>} @if (Model.Post.Parent != null) {<text>post-child</text>}">
+    <a asp-controller="Post" asp-action="Show" asp-route-id="@Model.Post.Id" asp-route-tags="@Model.SearchQuery" title="@(TagParser.BuildTagString(Model.Post.Tags))user:@Model.Post.Uploader.Name rating:@Model.Post.Rating.ToString().ToLowerInvariant()[0] source:@Model.Post.Source">
+        <partial name="_MediaAssetThumbnail" model="Model.Post.MediaAsset" />
     </a>
 </div>

@@ -7,6 +7,7 @@
 
 <div class="post-list">
     @foreach (var post in Model.Posts) {
-        <partial name="_PostThumbnail" model="post" />
+        var viewModel = new PostThumbnailViewModel(post, $"pool:{Model.Pool.Id}");
+        <partial name="_PostThumbnail" model="viewModel" />
     }
 </div>

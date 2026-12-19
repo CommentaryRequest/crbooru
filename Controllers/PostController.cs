@@ -66,7 +66,7 @@ public class PostController : Controller
     }
 
     [HttpGet("{id:int}")]
-    public async Task<IActionResult> Show(int id)
+    public async Task<IActionResult> Show(int id, string tags = "")
     {
         var post = await _service.GetFamily(id);
         if (post == null) {
@@ -76,7 +76,7 @@ public class PostController : Controller
         var pools = await _poolPosts.GetPostPools(id);
         var commentary = await _commentaries.ByPost(id);
 
-        PostViewModel model = new(post, pools, commentary);
+        PostViewModel model = new(post, pools, commentary, tags);
 
         return View(model);
     }

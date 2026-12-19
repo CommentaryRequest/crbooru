@@ -22,9 +22,10 @@
     </tr>
     @foreach (var version in Model.Versions) {
         var tags = (IEnumerable<Tag>)version.Post.Tags;
+        var viewModel = new PostThumbnailViewModel(version.Post, "");
         <tr>
             <td>
-                <div class="thumbnail-small"><partial name="_PostThumbnail" model="@version.Post" /></div>
+                <div class="thumbnail-small"><partial name="_PostThumbnail" model="viewModel" /></div>
             </td>
             <td>
                 @(version.PostId).@version.Number
