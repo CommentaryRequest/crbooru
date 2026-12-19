@@ -19,6 +19,10 @@
     padding: 0;
 }
 
+#post-information {
+    word-wrap: break-word;
+}
+
 .category-heading {
     margin-bottom: 0;
 }
