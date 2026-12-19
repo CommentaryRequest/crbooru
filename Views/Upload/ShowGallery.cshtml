@@ -6,9 +6,12 @@
 <h1>Upload</h1>
 <div class="post-list">
     @foreach (var uma in Model.UploadMediaAssets) {
-    <a asp-action="ShowSingle" asp-route-uploadid="@Model.Id" asp-route-mediaassetid="@uma.Id" class="post-thumbnail">
         <div class="upload-thumbnail">
-            <partial name="_MediaAssetThumbnail" model="uma.MediaAsset" />
+            <div class="post-thumbnail">
+                <a asp-action="ShowSingle" asp-route-uploadid="@Model.Id" asp-route-mediaassetid="@uma.Id" class="post-thumbnail">
+                    <partial name="_MediaAssetThumbnail" model="uma.MediaAsset" />
+                </a>
+            </div>
             @if (uma.MediaAsset.Post != null) {
                 var postId = uma.MediaAsset.Post.Id;
                 <span>
@@ -16,6 +19,5 @@
                 </span>
             }
         </div>
-    </a>
     }
 </div>

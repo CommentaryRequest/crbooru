@@ -8,9 +8,11 @@
 <div class="post-list">
     @foreach (var upload in Model.Uploads) {
         <div class="upload-thumbnail">
-            <a asp-controller="Upload" asp-action="Show" asp-route-id="@upload.Id" class="post-thumbnail">
-                <partial name="_MediaAssetThumbnail" model="upload.UploadMediaAssets[0].MediaAsset" />
-            </a>
+            <div class="post-thumbnail">
+                <a asp-controller="Upload" asp-action="Show" asp-route-id="@upload.Id" class="post-thumbnail">
+                    <partial name="_MediaAssetThumbnail" model="upload.UploadMediaAssets[0].MediaAsset" />
+                </a>
+            </div>
             @{
                 var assetCount = upload.UploadMediaAssets.Count;
                 if (assetCount == 1 && upload.UploadMediaAssets[0].MediaAsset.Post != null) {
