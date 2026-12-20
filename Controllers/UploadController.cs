@@ -99,7 +99,7 @@ public class UploadController : Controller
             return Forbid();
         }
 
-        if (upload.UploadMediaAssets.Count() == 1) {
+        if (upload.UploadMediaAssets.Count == 1) {
             var existingPost = await _posts.ByMediaAsset(upload.UploadMediaAssets[0].MediaAssetId);
             if (existingPost != null) {
                 TempData["Information"] = $"Duplicate of post #{existingPost.Id}";
@@ -108,12 +108,14 @@ public class UploadController : Controller
 
             var viewModel = new UploadViewModel(upload, upload.UploadMediaAssets[0]);
             return View("ShowSingle", viewModel);
-        } else if (!upload.UploadMediaAssets.Any()) {
+        }
+
+        if (!upload.UploadMediaAssets.Any()) {
             var viewModel = new UploadViewModel(upload, null);
             return View("ShowSingle", viewModel);
-        } else {
-            return View("ShowGallery", upload);
         }
+
+        return View("ShowGallery", upload);
     }
 
     [HttpGet("{uploadId:int}/{mediaAssetId:int}")]
