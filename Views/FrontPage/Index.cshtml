@@ -1,0 +1,17 @@
+@model FrontPageViewModel
+
+<form method="get" asp-controller="Post" asp-action="Index">
+    <input type="text" name="tags" placeholder="Search posts">
+    <input type="submit" value="Search">
+</form>
+
+<br>
+
+@{
+    var strPostCount = Model.PostCount.ToString();
+    foreach (var ch in strPostCount) {
+        <img src="/img-static/@(ch).gif">
+    }
+}
+
+<p>Now serving @Model.PostCount posts!</p>

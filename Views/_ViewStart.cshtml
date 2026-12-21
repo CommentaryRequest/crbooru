@@ -2,4 +2,5 @@
     Layout = "_Layout";
     ViewData["Controller"] = ViewContext.RouteData.Values["controller"]?.ToString();
     ViewData["Action"] = ViewContext.RouteData.Values["action"]?.ToString();
+    ViewData["IsFrontPage"] = (string)ViewData["Controller"]! == "FrontPage";
 }
