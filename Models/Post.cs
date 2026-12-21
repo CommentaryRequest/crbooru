@@ -1,3 +1,5 @@
+using JetBrains.Annotations;
+
 namespace CRbooru.Models;
 
 public enum PostRating : byte
@@ -10,22 +12,18 @@ public enum PostRating : byte
 
 public class Post
 {
-    public int Id { get; private set; }
-    public User Uploader { get; private set; } = null!;
-    public MediaAsset MediaAsset { get; init; } = null!;
+    public int Id { get; init; }
+    public User Uploader { get; private set; }
+    public MediaAsset MediaAsset { get; init; }
     public int MediaAssetId { get; init; }
-    public ICollection<Tag> Tags { get; set; } = new List<Tag>();
-    public PostRating Rating { get; set; } = PostRating.General;
-    public string? Source { get; set; } = "";
+    public ICollection<Tag> Tags { get; set; }
+    public PostRating Rating { get; set; }
+    public string? Source { get; set; }
     public int? ParentId { get; set; }
-    public Post? Parent { get; set; }
-    public ICollection<Post> Children { get; set; } = [];
+    public Post? Parent { get; init; }
+    public ICollection<Post> Children { get; init; } = [];
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
-    public ArtistCommentary? Commentary { get; set; }
-
-    private Post()
-    {
-    }
+    public ArtistCommentary? Commentary { get; init; }
 
     public Post(User uploader, MediaAsset mediaAsset, PostRating rating, string? source, int? parentId)
     {
