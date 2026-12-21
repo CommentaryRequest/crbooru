@@ -11,22 +11,11 @@ public class ArtistCommentaryException : Exception
     }
 }
 
-public class ArtistCommentaryService
+public class ArtistCommentaryService(CRbooruContext context, PostService posts, ArtistCommentaryVersionService versions)
 {
-    private CRbooruContext _context;
-    private PostService _posts;
-    private ArtistCommentaryVersionService _versions;
-
-    public ArtistCommentaryService(CRbooruContext context, PostService posts, ArtistCommentaryVersionService versions)
-    {
-        _context = context;
-        _posts = posts;
-        _versions = versions;
-    }
-
     public IQueryable<ArtistCommentary> Query()
     {
-        return _context.ArtistCommentaries
+        return context.ArtistCommentaries
             .OrderByDescending(c => c.Id);
     }
 
@@ -39,7 +28,7 @@ public class ArtistCommentaryService
     {
         var commentary = await ByPost(postId);
         if (commentary == null) {
-            var post = await _posts.Get(postId);
+            var post = await posts.Get(postId);
             if (post == null) {
                 throw new ArtistCommentaryException($"Post #{postId} does not exist");
             }
@@ -52,7 +41,7 @@ public class ArtistCommentaryService
                 TranslatedTitle = translatedTitle,
                 TranslatedDescription = translatedDescription
             };
-            _context.ArtistCommentaries.Add(commentary);
+            context.ArtistCommentaries.Add(commentary);
 
             var version = new ArtistCommentaryVersion {
                 ArtistCommentary = commentary,
@@ -67,7 +56,7 @@ public class ArtistCommentaryService
                 NewTranslatedDescription = translatedDescription,
                 TranslatedDescriptionChanged = true
             };
-            await _versions.AddAsync(version, true);
+            await versions.AddAsync(version, true);
         } else {
             bool originalTitleChanged = commentary.OriginalTitle != originalTitle;
             bool originalDescriptionChanged = commentary.OriginalDescription != originalDescription;
@@ -92,9 +81,9 @@ public class ArtistCommentaryService
                 NewTranslatedDescription = translatedDescriptionChanged ? translatedDescription : null,
                 TranslatedDescriptionChanged = translatedDescriptionChanged
             };
-            await _versions.AddAsync(version);
+            await versions.AddAsync(version);
         }
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
     }
 }

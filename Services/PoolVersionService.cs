@@ -5,18 +5,11 @@ using CRbooru.Logical;
 
 namespace CRbooru.Services;
 
-public class PoolVersionService
+public class PoolVersionService(CRbooruContext context)
 {
-    private CRbooruContext _context;
-
-    public PoolVersionService(CRbooruContext context)
-    {
-        _context = context;
-    }
-
     private IQueryable<PoolVersion> getPoolVersions()
     {
-        return _context.PoolVersions
+        return context.PoolVersions
 .Include(v => v.Updater)
             .Include(v => v.Pool);
     }
@@ -69,12 +62,12 @@ public class PoolVersionService
                 lastVersion.NewName = mergedVersion.NewName;
                 lastVersion.NewDescription = mergedVersion.NewDescription;
                 lastVersion.DescriptionChanged = mergedVersion.DescriptionChanged;
-                await _context.SaveChangesAsync();
+                await context.SaveChangesAsync();
                 return;
             }
         }
 
-        _context.PoolVersions.Add(version);
-        await _context.SaveChangesAsync();
+        context.PoolVersions.Add(version);
+        await context.SaveChangesAsync();
     }
 }

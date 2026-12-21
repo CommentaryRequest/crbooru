@@ -4,20 +4,11 @@ using CRbooru.Models;
 
 namespace CRbooru.Services;
 
-public class TagImplicationService
+public class TagImplicationService(CRbooruContext context, TagService tags)
 {
-    private readonly CRbooruContext _context;
-    private readonly TagService _tags;
-
-    public TagImplicationService(CRbooruContext context, TagService tags)
-    {
-        _context = context;
-        _tags = tags;
-    }
-
     public IQueryable<TagImplication> Query()
     {
-        return _context.TagImplications
+        return context.TagImplications
             .OrderByDescending(t => t.Id)
             .Include(t => t.Antecedent)
             .Include(t => t.Consequent);
@@ -83,17 +74,17 @@ public class TagImplicationService
             AntecedentId = antecedent.Id,
             ConsequentId = consequent.Id
         };
-        _context.TagImplications.Add(implication);
-        await _context.SaveChangesAsync();
+        context.TagImplications.Add(implication);
+        await context.SaveChangesAsync();
 
         return ServiceResult<TagImplication>.Ok(implication);
     }
 
     public async Task<ServiceResult<TagImplication>> AddAsync(string antecedentName, string consequentName)
     {
-        var tags = await _tags.ResolveTags([antecedentName, consequentName]);
-        var antecedent = tags.ElementAt(0);
-        var consequent = tags.ElementAt(1);
+        var tags1 = await tags.ResolveTags([antecedentName, consequentName]);
+        var antecedent = tags1.ElementAt(0);
+        var consequent = tags1.ElementAt(1);
         return await AddAsync(antecedent, consequent);
     }
 }

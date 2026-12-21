@@ -6,20 +6,11 @@ using CRbooru.Services;
 namespace CRbooru.Controllers;
 
 [Route("post_versions")]
-public class PostVersionController : Controller
+public class PostVersionController(PostVersionService service, UserService users) : Controller
 {
-    private readonly PostVersionService _service;
-    private readonly UserService _users;
-
-    public PostVersionController(PostVersionService service, UserService users)
-    {
-        _service = service;
-        _users = users;
-    }
-
     public async Task<IActionResult> Index(int? postId, int? userId, int page = 1, int limit = PaginatedViewModel.DEFAULT_PAGE_LIMIT)
     {
-        var response = await _service.Query(postId, userId)
+        var response = await service.Query(postId, userId)
             .ToResponsePageAsync(page, limit);
 
         var model = new PostVersionListViewModel {
@@ -38,16 +29,16 @@ public class PostVersionController : Controller
     [Route("{id:int}/undo")]
     public async Task<IActionResult> Undo(int id)
     {
-        var currentUser = await _users.GetCurrentUser(this.User);
+        var currentUser = await users.GetCurrentUser(this.User);
         if (currentUser == null) {
             return RedirectToAction("Login", "User");
         }
 
-        var postVersion = await _service.Get(id);
+        var postVersion = await service.Get(id);
         if (postVersion == null) {
             return NotFound();
         }
-        await _service.Undo(currentUser, postVersion);
+        await service.Undo(currentUser, postVersion);
         TempData["Information"] = $"Post version {postVersion.PostId}.{postVersion.Number} undone";
         return RedirectToAction("Index", new {postVersion.PostId});
     }

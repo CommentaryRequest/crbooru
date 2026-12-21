@@ -3,13 +3,8 @@ using CRbooru.Models;
 
 namespace CRbooru.Data;
 
-public class CRbooruContext : DbContext
+public class CRbooruContext(DbContextOptions<CRbooruContext> options) : DbContext(options)
 {
-    public CRbooruContext(DbContextOptions<CRbooruContext> options)
-        : base(options)
-    {
-    }
-
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<User>()

@@ -7,20 +7,11 @@ using CRbooru.Models.ViewModels;
 namespace CRbooru.Controllers;
 
 [Route("pools")]
-public class PoolController : Controller
+public class PoolController(PoolService service, UserService users) : Controller
 {
-    private readonly PoolService _service;
-    private readonly UserService _users;
-
-    public PoolController(PoolService service, UserService users)
-    {
-        _service = service;
-        _users = users;
-    }
-
     public async Task<IActionResult> Index(int page = 1, int limit = PaginatedViewModel.DEFAULT_PAGE_LIMIT)
     {
-        var response = await _service.Query()
+        var response = await service.Query()
             .ToResponsePageAsync(page, limit);
         var model = new PoolListViewModel {
             Pools = response.Items,
@@ -32,7 +23,7 @@ public class PoolController : Controller
     [Route("new")]
     public async Task<IActionResult> ShowCreate()
     {
-        var currentUser = await _users.GetCurrentUser(this.User);
+        var currentUser = await users.GetCurrentUser(this.User);
         if (currentUser == null) {
             return RedirectToAction("Login", "User");
         }
@@ -43,12 +34,12 @@ public class PoolController : Controller
     [HttpPost("new")]
     public async Task<IActionResult> Create(PoolFormModel model)
     {
-        var currentUser = await _users.GetCurrentUser(this.User);
+        var currentUser = await users.GetCurrentUser(this.User);
         if (currentUser == null) {
             return RedirectToAction("Login", "User");
         }
 
-        var pool = await _service.CreateAsync(currentUser, model);
+        var pool = await service.CreateAsync(currentUser, model);
 
         TempData["Information"] = "Pool created";
         return RedirectToAction("Show", new { id = pool.Id });
@@ -57,12 +48,12 @@ public class PoolController : Controller
     [Route("{id:int}")]
     public async Task<IActionResult> Show(int id)
     {
-        var pool = await _service.GetAsync(id);
+        var pool = await service.GetAsync(id);
         if (pool == null) {
             return NotFound();
         }
 
-        var posts = await _service.GetPostsAsync(pool);
+        var posts = await service.GetPostsAsync(pool);
         var viewModel = new PoolViewModel(pool, posts);
 
         return View(viewModel);
@@ -71,12 +62,12 @@ public class PoolController : Controller
     [Route("{id:int}/edit")]
     public async Task<IActionResult> ShowEdit(int id)
     {
-        var currentUser = await _users.GetCurrentUser(this.User);
+        var currentUser = await users.GetCurrentUser(this.User);
         if (currentUser == null) {
             return RedirectToAction("Login", "User");
         }
 
-        var pool = await _service.GetAsync(id);
+        var pool = await service.GetAsync(id);
         if (pool == null) {
             return NotFound();
         }
@@ -87,17 +78,17 @@ public class PoolController : Controller
     [HttpPost("{id:int}/edit")]
     public async Task<IActionResult> Edit(int id, PoolFormModel form)
     {
-        var currentUser = await _users.GetCurrentUser(this.User);
+        var currentUser = await users.GetCurrentUser(this.User);
         if (currentUser == null) {
             return RedirectToAction("Login", "User");
         }
 
-        var pool = await _service.GetAsync(id);
+        var pool = await service.GetAsync(id);
         if (pool == null) {
             return NotFound();
         }
 
-        await _service.UpdateAsync(currentUser, pool, form);
+        await service.UpdateAsync(currentUser, pool, form);
         TempData["Information"] = "Pool updated";
         return RedirectToAction("Show", new { id = id });
     }

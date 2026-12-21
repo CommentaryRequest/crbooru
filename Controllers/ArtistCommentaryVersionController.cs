@@ -8,24 +8,17 @@ using Microsoft.EntityFrameworkCore;
 namespace CRbooru.Controllers;
 
 [Route("artist_commentary_versions")]
-public class ArtistCommentaryVersionController : Controller
+public class ArtistCommentaryVersionController(
+    ArtistCommentaryVersionService service,
+    ArtistCommentaryService commentaries,
+    UserService users)
+    : Controller
 {
-    private ArtistCommentaryVersionService _service;
-    private ArtistCommentaryService _commentaries;
-    private UserService _users;
-
-    public ArtistCommentaryVersionController(ArtistCommentaryVersionService service, ArtistCommentaryService commentaries, UserService users)
-    {
-        _service = service;
-        _commentaries = commentaries;
-        _users = users;
-    }
-    
     public async Task<IActionResult> Index(int? postId, int? updaterId, int page = 1, int limit = PaginatedViewModel.DEFAULT_PAGE_LIMIT)
     {
         int? commentaryId = null;
         if (postId != null) {
-            var commentary = await _commentaries.ByPost((int)postId);
+            var commentary = await commentaries.ByPost((int)postId);
             if (commentary == null) {
                 return NotFound();
             }
@@ -33,7 +26,7 @@ public class ArtistCommentaryVersionController : Controller
             commentaryId = commentary.Id;
         }
 
-        var response = await _service.Query(commentaryId, updaterId)
+        var response = await service.Query(commentaryId, updaterId)
             .Include(a => a.ArtistCommentary)
                 .ThenInclude(a => a.Post)
                     .ThenInclude(p => p.MediaAsset)
@@ -49,7 +42,7 @@ public class ArtistCommentaryVersionController : Controller
         }
         if (updaterId != null) {
             model.RouteValues["updaterId"] = updaterId.ToString()!;
-            model.Updater = await _users.Get((int)updaterId);
+            model.Updater = await users.Get((int)updaterId);
         }
 
         return View(model);

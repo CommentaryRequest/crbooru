@@ -25,19 +25,8 @@ public record PostUpdateResult(
     PoolUpdate PoolUpdate
 );
 
-public class PostUpdateService
+public class PostUpdateService(CRbooruContext context, TagService tags, TagImplicationService tagImplications)
 {
-    private readonly CRbooruContext _context;
-    private readonly TagService _tags;
-    private readonly TagImplicationService _tagImplications;
-    
-    public PostUpdateService(CRbooruContext context, TagService tags, TagImplicationService tagImplications)
-    {
-        _context = context;
-        _tags = tags;
-        _tagImplications = tagImplications;
-    }
-
     private MetaTagResult applyMetaTags(Post post, IEnumerable<string> tagList)
     {
         var metaTags = new List<string>();
@@ -85,8 +74,8 @@ public class PostUpdateService
         addedTagNames = addedTagNames.Select(tag => tag.ToLowerInvariant()).Except(postTagNames);
         removedTagNames = removedTagNames.Select(tag => tag.ToLowerInvariant()).Where(tag => postTagNames.Contains(tag));
 
-        var addedTags = (await _tags.ResolveTags(addedTagNames)).ToList();
-        var removedTags = (await _tags.ResolveTags(removedTagNames)).ToList();
+        var addedTags = (await tags.ResolveTags(addedTagNames)).ToList();
+        var removedTags = (await tags.ResolveTags(removedTagNames)).ToList();
         List<Tag> newTags = [];
 
         foreach (var tag in addedTagNames.Concat(removedTagNames)) {
@@ -105,7 +94,7 @@ public class PostUpdateService
                 newTags.Add(tag);
             }
 
-            var implications = await _tagImplications.ByAntecedent(tag.Id);
+            var implications = await tagImplications.ByAntecedent(tag.Id);
             foreach (var implication in implications) {
                 var consequent = implication.Consequent;
                 if (post.Tags.Contains(consequent)) {
@@ -123,7 +112,7 @@ public class PostUpdateService
                 continue;
             }
 
-            var implications = await _tagImplications.ByConsequent(tag.Id);
+            var implications = await tagImplications.ByConsequent(tag.Id);
             if (implications.Count != 0) {
                 var canRemove = true;
                 foreach (var implication in implications) {
@@ -151,11 +140,11 @@ public class PostUpdateService
 
         // If there are no tags left, add tagme.
         if (post.Tags.Count() == 0) {
-            post.Tags = await _tags.ResolveTags(["tagme"]);
+            post.Tags = await tags.ResolveTags(["tagme"]);
             post.Tags.ElementAt(0).PostCount++;
         }
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         return new(
             addedTags.Count == 0 ? null : addedTags.Select(t => t.Name).ToArray(),
@@ -170,11 +159,11 @@ public class PostUpdateService
         var metaTagResult = applyMetaTags(post, tagList);
         tagList = tagList.Except(metaTagResult.ConsumedMetaTags);
 
-        var positiveTags = await _tags.ResolveTags(
+        var positiveTags = await tags.ResolveTags(
             tagList.Where(tag => !tag.StartsWith('-'))
         );
 
-        var negatedTags = await _tags.ResolveTags(
+        var negatedTags = await tags.ResolveTags(
             tagList.Where(tag => tag.StartsWith('-'))
                 .Select(tag => tag[1..])
                 .Where(tag => tagList.Contains(tag)),

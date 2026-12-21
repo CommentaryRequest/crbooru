@@ -4,19 +4,8 @@ using CRbooru.Models;
 
 namespace CRbooru.Services;
 
-public class PoolUpdateService
+public class PoolUpdateService(CRbooruContext context, PoolPostService poolPosts, PoolVersionService poolVersions)
 {
-    private readonly CRbooruContext _context;
-    private readonly PoolPostService _poolPosts;
-    private readonly PoolVersionService _poolVersions;
-
-    public PoolUpdateService(CRbooruContext context, PoolPostService poolPosts, PoolVersionService poolVersions)
-    {
-        _context = context;
-        _poolPosts = poolPosts;
-        _poolVersions = poolVersions;
-    }
-    
     private async Task createPoolVersion(User updater, Pool pool)
     {
         var version = new PoolVersion {
@@ -29,27 +18,27 @@ public class PoolUpdateService
             NewDescription = null,
             DescriptionChanged = false
         };
-        await _poolVersions.AddAsync(version, true);
+        await poolVersions.AddAsync(version, true);
     }
 
     public async Task AppendAsync(Pool pool, int postId)
     {
-        await _poolPosts.AddPoolPostAsync(pool.Id, postId);
+        await poolPosts.AddPoolPostAsync(pool.Id, postId);
         pool.PostIds.Add(postId);
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
     }
 
     public async Task RemoveAsync(Pool pool, int postId)
     {
-        await _poolPosts.RemovePoolPostAsync(pool.Id, postId);
+        await poolPosts.RemovePoolPostAsync(pool.Id, postId);
         pool.PostIds.Remove(postId);
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
     }
 
     public async Task UpdatePostPoolsAsync(User updater, int postId, PoolUpdate update)
     {
         if (update.ClearPools) {
-            var pools = await _poolPosts.GetPostPools(postId);
+            var pools = await poolPosts.GetPostPools(postId);
             foreach (var pool in pools) {
                 await RemoveAsync(pool, postId);
                 await createPoolVersion(updater, pool);
@@ -58,7 +47,7 @@ public class PoolUpdateService
         }
 
         foreach (var poolId in update.PoolIds) {
-            var pool = await _context.Pools.FirstOrDefaultAsync(p => p.Id == poolId);
+            var pool = await context.Pools.FirstOrDefaultAsync(p => p.Id == poolId);
             if (pool == null) {
                 continue;
             }

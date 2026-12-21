@@ -5,14 +5,9 @@ using CRbooru.Models;
 
 namespace CRbooru.Tests.Integration;
 
-public class MediaAssetServiceTests
-    : DatabaseLifetime,
-      IClassFixture<CustomWebApplicationFactory<Program>>
+public class MediaAssetServiceTests(CustomWebApplicationFactory<Program> factory) : DatabaseLifetime(factory),
+    IClassFixture<CustomWebApplicationFactory<Program>>
 {
-    public MediaAssetServiceTests(CustomWebApplicationFactory<Program> factory) : base(factory)
-    {
-    }
-
     private static IFormFile createFormFile(string path)
     {
         var stream = File.OpenRead(path);

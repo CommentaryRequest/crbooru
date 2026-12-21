@@ -5,7 +5,7 @@ namespace CRbooru.Tests;
 
 public abstract class DatabaseLifetime(CustomWebApplicationFactory<Program> factory) : IAsyncLifetime
 {
-    protected CustomWebApplicationFactory<Program> Factory { get; } = factory;
+    private CustomWebApplicationFactory<Program> Factory { get; } = factory;
 
     protected IServiceScope CreateScope() => Factory.Services.CreateScope();
 

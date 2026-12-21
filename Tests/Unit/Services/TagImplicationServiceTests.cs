@@ -2,14 +2,9 @@ using CRbooru.Services;
 
 namespace CRbooru.Tests.Unit.Services;
 
-public class TagImplicationServiceTests
-    : DatabaseLifetime,
-      IClassFixture<CustomWebApplicationFactory<Program>>
+public class TagImplicationServiceTests(CustomWebApplicationFactory<Program> factory) : DatabaseLifetime(factory),
+    IClassFixture<CustomWebApplicationFactory<Program>>
 {
-    public TagImplicationServiceTests(CustomWebApplicationFactory<Program> factory) : base(factory)
-    {
-    }
-
     [Fact]
     public async Task AddAsync_ValidImplication_AddsImplicationToDatabase()
     {

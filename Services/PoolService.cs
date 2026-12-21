@@ -6,21 +6,12 @@ using CRbooru.Models.FormModels;
 
 namespace CRbooru.Services;
 
-public class PoolService
+public class PoolService(
+    CRbooruContext context,
+    PostService posts,
+    PoolPostService poolPosts,
+    PoolVersionService poolVersions)
 {
-    private readonly CRbooruContext _context;
-    private readonly PostService _posts;
-    private readonly PoolPostService _poolPosts;
-    private readonly PoolVersionService _poolVersions;
-
-    public PoolService(CRbooruContext context, PostService posts, PoolPostService poolPosts, PoolVersionService poolVersions)
-    {
-        _context = context;
-        _posts = posts;
-        _poolPosts = poolPosts;
-        _poolVersions = poolVersions;
-    }
-
     private static void validatePoolName(PoolFormModel form)
     {
         if (string.IsNullOrWhiteSpace(form.Name)) {
@@ -30,23 +21,23 @@ public class PoolService
 
     public IQueryable<Pool> Query()
     {
-        return _context.Pools
+        return context.Pools
             .OrderByDescending(p => p.Id);
     }
 
     public async Task<List<Pool>> ListAsync()
     {
-        return await _context.Pools.OrderByDescending(p => p.Id).ToListAsync();
+        return await context.Pools.OrderByDescending(p => p.Id).ToListAsync();
     }
 
     public async Task<Pool?> GetAsync(int id)
     {
-        return await _context.Pools.FirstOrDefaultAsync(p => p.Id == id);
+        return await context.Pools.FirstOrDefaultAsync(p => p.Id == id);
     }
 
     public async Task<List<int>> ValidatePostList(HashSet<int> postIds)
     {
-        var existingIds = await _posts.Query()
+        var existingIds = await posts.Query()
             .Where(p => postIds.Contains(p.Id))
             .Select(p => p.Id)
             .ToHashSetAsync();
@@ -64,10 +55,10 @@ public class PoolService
             PostIds = await ValidatePostList(PostListParser.ParsePostList(form.PostIds))
         };
 
-        _context.Pools.Add(pool);
-        await _context.SaveChangesAsync();
+        context.Pools.Add(pool);
+        await context.SaveChangesAsync();
         foreach (var postId in pool.PostIds) {
-            await _poolPosts.AddPoolPostAsync(pool.Id, postId);
+            await poolPosts.AddPoolPostAsync(pool.Id, postId);
         }
 
         var version = new PoolVersion {
@@ -79,14 +70,14 @@ public class PoolService
             NewDescription = pool.Description,
             DescriptionChanged = true
         };
-        await _poolVersions.AddAsync(version);
+        await poolVersions.AddAsync(version);
 
         return pool;
     }
 
     public async Task<List<Post>> GetPostsAsync(Pool pool)
     {
-        var postsById = await _posts.Query()
+        var postsById = await posts.Query()
             .Where(p => pool.PostIds.Contains(p.Id))
             .ToDictionaryAsync(p => p.Id);
 
@@ -105,11 +96,11 @@ public class PoolService
         var addedPostIds = postIds.Except(pool.PostIds).Except(removedPostIds);
 
         foreach (var postId in removedPostIds) {
-            await _poolPosts.RemovePoolPostAsync(pool.Id, postId);
+            await poolPosts.RemovePoolPostAsync(pool.Id, postId);
         }
 
         foreach (var postId in addedPostIds) {
-            await _poolPosts.AddPoolPostAsync(pool.Id, postId);
+            await poolPosts.AddPoolPostAsync(pool.Id, postId);
         }
 
         var descriptionChanged = pool.Description != form.Description;
@@ -122,12 +113,12 @@ public class PoolService
             NewDescription = descriptionChanged ? form.Description : null,
             DescriptionChanged = descriptionChanged
         };
-        await _poolVersions.AddAsync(version);
+        await poolVersions.AddAsync(version);
 
         pool.Name = form.Name;
         pool.Description = form.Description;
         pool.PostIds = postIds;
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
     }
 }

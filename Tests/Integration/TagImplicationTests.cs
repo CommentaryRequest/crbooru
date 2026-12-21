@@ -4,14 +4,9 @@ using CRbooru.Data;
 
 namespace CRbooru.Tests.Integration;
 
-public class TagImplicationTests
-    : DatabaseLifetime,
-      IClassFixture<CustomWebApplicationFactory<Program>>
+public class TagImplicationTests(CustomWebApplicationFactory<Program> factory) : DatabaseLifetime(factory),
+    IClassFixture<CustomWebApplicationFactory<Program>>
 {
-    public TagImplicationTests(CustomWebApplicationFactory<Program> factory) : base(factory)
-    {
-    }
-
     [Fact]
     public async Task AddTags_WithImplications_AddsImpliedTags()
     {

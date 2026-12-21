@@ -5,18 +5,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CRbooru.Services;
 
-public class ArtistCommentaryVersionService
+public class ArtistCommentaryVersionService(CRbooruContext context)
 {
-    private readonly CRbooruContext _context;
-
-    public ArtistCommentaryVersionService(CRbooruContext context)
-    {
-        _context = context;
-    }
-
     private IQueryable<ArtistCommentaryVersion> getCommentaryVersions()
     {
-        return _context.ArtistCommentaryVersions
+        return context.ArtistCommentaryVersions
             .Include(a => a.ArtistCommentary)
             .Include(a => a.Updater);
     }
@@ -69,12 +62,12 @@ public class ArtistCommentaryVersionService
                 lastVersion.TranslatedTitleChanged = mergedVersion.TranslatedTitleChanged;
                 lastVersion.NewTranslatedDescription = mergedVersion.NewTranslatedDescription;
                 lastVersion.TranslatedDescriptionChanged = mergedVersion.TranslatedDescriptionChanged;
-                await _context.SaveChangesAsync();
+                await context.SaveChangesAsync();
                 return;
             }
         }
 
-        _context.ArtistCommentaryVersions.Add(version);
-        await _context.SaveChangesAsync();
+        context.ArtistCommentaryVersions.Add(version);
+        await context.SaveChangesAsync();
     }
 }

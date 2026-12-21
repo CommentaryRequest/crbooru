@@ -4,14 +4,9 @@ using CRbooru.Services;
 
 namespace CRbooru.Tests.Unit.Services;
 
-public class UserServiceTests
-    : DatabaseLifetime,
-      IClassFixture<CustomWebApplicationFactory<Program>>
+public class UserServiceTests(CustomWebApplicationFactory<Program> factory) : DatabaseLifetime(factory),
+    IClassFixture<CustomWebApplicationFactory<Program>>
 {
-    public UserServiceTests(CustomWebApplicationFactory<Program> factory) : base(factory)
-    {
-    }
-
     [Fact]
     public async Task Add_ValidUser_AddsUserToDatabase()
     {

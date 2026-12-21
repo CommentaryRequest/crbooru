@@ -2,7 +2,7 @@ namespace CRbooru.Tests;
 
 public sealed class TemporaryDirectory : IDisposable
 {
-    public string DirectoryPath { get; } = Path.Combine(Path.GetTempPath(), $"crbooru-{Guid.NewGuid():N}");
+    private string DirectoryPath { get; } = Path.Combine(Path.GetTempPath(), $"crbooru-{Guid.NewGuid():N}");
 
     public TemporaryDirectory()
     {

@@ -13,28 +13,19 @@ public enum MediaAssetVariantType
 public record MediaAssetVariantInfo(string Path, MediaAssetVariantType EffectiveVariantType);
 
 [Index(nameof(Md5), IsUnique = true)]
-public class MediaAsset
+public class MediaAsset(string md5, string pixelHash, string fileType, long fileSize, int width, int height)
 {
     public int Id { get; init; }
     [MaxLength(32)]
-    public string Md5 { get; init; }
-    public string PixelHash { get; private set; }
-    public string FileType { get; init; }
-    public long FileSize { get; private set; }
-    public int Width { get; init; }
-    public int Height { get; init; }
+    public string Md5 { get; init; } = md5;
+
+    public string PixelHash { get; private set; } = pixelHash;
+    public string FileType { get; init; } = fileType;
+    public long FileSize { get; private set; } = fileSize;
+    public int Width { get; init; } = width;
+    public int Height { get; init; } = height;
     public Post? Post { get; init; }
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
-
-    public MediaAsset(string md5, string pixelHash, string fileType, long fileSize, int width, int height)
-    {
-        Md5 = md5;
-        PixelHash = pixelHash;
-        FileType = fileType;
-        FileSize = fileSize;
-        Width = width;
-        Height = height;
-    }
 
     public bool HasThumbnail() => Width > 360 || Height > 360;
     public bool HasSample() => Width > 850 || Height > 850;

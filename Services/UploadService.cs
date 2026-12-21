@@ -4,20 +4,11 @@ using CRbooru.Models;
 
 namespace CRbooru.Services;
 
-public class UploadService
+public class UploadService(CRbooruContext context, MediaAssetService assets)
 {
-    private readonly CRbooruContext _context;
-    private readonly MediaAssetService _assets;
-
-    public UploadService(CRbooruContext context, MediaAssetService assets)
-    {
-        _context = context;
-        _assets = assets;
-    }
-
     public IQueryable<Upload> Query()
     {
-        return _context.Uploads
+        return context.Uploads
             .Include(u => u.UploadMediaAssets)
                 .ThenInclude(u => u.MediaAsset)
                     .ThenInclude(m => m.Post)
@@ -27,7 +18,7 @@ public class UploadService
 
     public Task<Upload?> Get(int id)
     {
-        return _context.Uploads
+        return context.Uploads
             .Include(u => u.UploadMediaAssets)
                 .ThenInclude(u => u.MediaAsset)
                     .ThenInclude(m => m.Post)
@@ -42,12 +33,12 @@ public class UploadService
             UploadMediaAssets = new()
         };
 
-        _context.Uploads.Add(upload);
-        await _context.SaveChangesAsync();
+        context.Uploads.Add(upload);
+        await context.SaveChangesAsync();
 
         try {
             foreach (var file in files) {
-                var mediaAsset = await _assets.CreateFromFile(file);
+                var mediaAsset = await assets.CreateFromFile(file);
                 upload.UploadMediaAssets.Add(new UploadMediaAsset {
                     UploadId = upload.Id,
                     MediaAssetId = mediaAsset.Id,
@@ -60,7 +51,7 @@ public class UploadService
             upload.StatusMessage = exc.Message;
         }
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
         return upload;
     }
 }

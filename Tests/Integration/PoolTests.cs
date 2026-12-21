@@ -5,14 +5,9 @@ using CRbooru.Services;
 
 namespace CRbooru.Tests.Integration;
 
-public class PoolTests
-    : DatabaseLifetime,
-      IClassFixture<CustomWebApplicationFactory<Program>>
+public class PoolTests(CustomWebApplicationFactory<Program> factory) : DatabaseLifetime(factory),
+    IClassFixture<CustomWebApplicationFactory<Program>>
 {
-    public PoolTests(CustomWebApplicationFactory<Program> factory) : base(factory)
-    {
-    }
-
     [Fact]
     public async Task CreateAsync_Works()
     {

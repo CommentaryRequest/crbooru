@@ -6,14 +6,9 @@ using CRbooru.Services;
 
 namespace CRbooru.Tests.Integration;
 
-public class PostTests
-    : DatabaseLifetime,
-      IClassFixture<CustomWebApplicationFactory<Program>>
+public class PostTests(CustomWebApplicationFactory<Program> factory) : DatabaseLifetime(factory),
+    IClassFixture<CustomWebApplicationFactory<Program>>
 {
-    public PostTests(CustomWebApplicationFactory<Program> factory) : base(factory)
-    {
-    }
-
     [Fact]
     public async Task CreateAsync_ValidData_CreatesCorrectPost()
     {

@@ -4,38 +4,31 @@ using CRbooru.Models;
 
 namespace CRbooru.Services;
 
-public class PoolPostService
+public class PoolPostService(CRbooruContext context)
 {
-    private readonly CRbooruContext _context;
-
-    public PoolPostService(CRbooruContext context)
-    {
-        _context = context;
-    }
-
     public async Task AddPoolPostAsync(int poolId, int postId)
     {
-        _context.PoolPosts.Add(new PoolPost{
+        context.PoolPosts.Add(new PoolPost{
             PoolId = poolId,
             PostId = postId
         });
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
     }
 
     public async Task RemovePoolPostAsync(int poolId, int postId)
     {
-        await _context.PoolPosts
+        await context.PoolPosts
             .Where(p => p.PoolId == poolId && p.PostId == postId)
             .ExecuteDeleteAsync();
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
     }
 
     public async Task<List<Pool>> GetPostPools(int postId)
     {
-        return await _context.PoolPosts
+        return await context.PoolPosts
             .Where(p => p.PostId == postId)
             .Join(
-                _context.Pools,
+                context.Pools,
                 pp => pp.PoolId,
                 p => p.Id,
                 (pp, p) => p

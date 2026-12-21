@@ -5,28 +5,21 @@ using CRbooru.Logical;
 
 namespace CRbooru.Services;
 
-public class TagService
+public class TagService(CRbooruContext context)
 {
-    private readonly CRbooruContext _context;
-
-    public TagService(CRbooruContext context)
-    {
-        _context = context;
-    }
-
     public IQueryable<Tag> Query()
     {
-        return _context.Tags.OrderByDescending(t => t.Id);
+        return context.Tags.OrderByDescending(t => t.Id);
     }
 
     public Task<Tag?> ByName(string name)
     {
-        return _context.Tags.FirstOrDefaultAsync(t => name.ToLowerInvariant() == t.Name);
+        return context.Tags.FirstOrDefaultAsync(t => name.ToLowerInvariant() == t.Name);
     }
 
     public async Task<List<Tag>> ListAsync()
     {
-        return await _context.Tags.OrderByDescending(t => t.Id).ToListAsync();
+        return await context.Tags.OrderByDescending(t => t.Id).ToListAsync();
     }
 
     public async Task<ICollection<Tag>> ResolveTags(IEnumerable<string> names, bool createNew = true)
@@ -42,7 +35,7 @@ public class TagService
             if (tag == null) {
                 if (createNew) {
                     tag = new Tag(tagName, 0, categoryOverride?.Category ?? TagCategory.General, false);
-                    _context.Tags.Add(tag);
+                    context.Tags.Add(tag);
                 }
             } else {
                 tag.Category = categoryOverride?.Category ?? tag.Category;
@@ -53,7 +46,7 @@ public class TagService
             }
         }
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
         return tags;
     }
 }

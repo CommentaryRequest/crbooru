@@ -5,37 +5,28 @@ using CRbooru.Logical;
 
 namespace CRbooru.Services;
 
-public class MediaAssetService
+public class MediaAssetService(CRbooruContext context, StorageOptions storageOptions)
 {
-    private readonly CRbooruContext _context;
-    private readonly StorageOptions _storageOptions;
-
-    public MediaAssetService(CRbooruContext context, StorageOptions storageOptions)
-    {
-        _context = context;
-        _storageOptions = storageOptions;
-    }
-
     public ValueTask<MediaAsset?> Get(int id)
     {
-        return _context.MediaAssets.FindAsync(id);
+        return context.MediaAssets.FindAsync(id);
     }
 
     public Task<MediaAsset?> ByMd5(string md5)
     {
-        return _context.MediaAssets.FirstOrDefaultAsync(m => md5 == m.Md5);
+        return context.MediaAssets.FirstOrDefaultAsync(m => md5 == m.Md5);
     }
 
     public IQueryable<MediaAsset> Query()
     {
-        return _context.MediaAssets
+        return context.MediaAssets
             .OrderByDescending(p => p.Id);
     }
 
     public async Task AddAsync(MediaAsset asset)
     {
-        _context.MediaAssets.Add(asset);
-        await _context.SaveChangesAsync();
+        context.MediaAssets.Add(asset);
+        await context.SaveChangesAsync();
     }
 
     public async Task<MediaAsset> CreateFromFile(IFormFile file)
@@ -53,9 +44,9 @@ public class MediaAssetService
                 return assetByMd5;
             }
 
-            var mediaAsset = MediaFileProcessor.ProcessFile(stream, _storageOptions.ImagesPath);
-            _context.MediaAssets.Add(mediaAsset);
-            await _context.SaveChangesAsync();
+            var mediaAsset = MediaFileProcessor.ProcessFile(stream, storageOptions.ImagesPath);
+            context.MediaAssets.Add(mediaAsset);
+            await context.SaveChangesAsync();
             return mediaAsset;
         } finally {
             File.Delete(tempPath);

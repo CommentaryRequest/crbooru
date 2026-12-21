@@ -5,20 +5,11 @@ using CRbooru.Logical;
 
 namespace CRbooru.Services;
 
-public class PostVersionService
+public class PostVersionService(CRbooruContext context, PostUpdateService postUpdate)
 {
-    private readonly CRbooruContext _context;
-    private readonly PostUpdateService _postUpdate;
-
-    public PostVersionService(CRbooruContext context, PostUpdateService postUpdate)
-    {
-        _context = context;
-        _postUpdate = postUpdate;
-    }
-
     private IQueryable<PostVersion> getPostVersions()
     {
-        return _context.PostVersions
+        return context.PostVersions
             .Include(v => v.User)
             .Include(v => v.Post)
             .Include(v => v.Post.MediaAsset)
@@ -72,18 +63,18 @@ public class PostVersionService
                 lastVersion.SourceChanged = mergedVersion.SourceChanged;
                 lastVersion.ParentChanged = mergedVersion.ParentChanged;
                 lastVersion.NewParent = mergedVersion.NewParent;
-                await _context.SaveChangesAsync();
+                await context.SaveChangesAsync();
                 return;
             }
         }
 
-        int currentVersion = await _context.PostVersions
+        int currentVersion = await context.PostVersions
             .Where(v => v.PostId == version.PostId)
             .MaxAsync(v => (int?)v.Number) ?? 0;
         version.Number = currentVersion + 1;
 
-        _context.PostVersions.Add(version);
-        await _context.SaveChangesAsync();
+        context.PostVersions.Add(version);
+        await context.SaveChangesAsync();
     }
 
     public async Task Undo(User editor, PostVersion version)
@@ -106,7 +97,7 @@ public class PostVersionService
         version.Post.Rating = newVersion.NewRating ?? version.Post.Rating;
         version.Post.Source = newVersion.SourceChanged ? newVersion.NewSource : version.Post.Source;
 
-        var diff = await _postUpdate.UpdateTags(version.Post, newVersion.AddedTags ?? [], newVersion.RemovedTags ?? []);
+        var diff = await postUpdate.UpdateTags(version.Post, newVersion.AddedTags ?? [], newVersion.RemovedTags ?? []);
 
         // Change the diff to what was actually changed.
         newVersion.AddedTags = diff.Added;

@@ -5,14 +5,9 @@ using CRbooru.Services;
 
 namespace CRbooru.Tests.Integration;
 
-public class PoolVersionTests
-    : DatabaseLifetime,
-      IClassFixture<CustomWebApplicationFactory<Program>>
+public class PoolVersionTests(CustomWebApplicationFactory<Program> factory) : DatabaseLifetime(factory),
+    IClassFixture<CustomWebApplicationFactory<Program>>
 {
-    public PoolVersionTests(CustomWebApplicationFactory<Program> factory) : base(factory)
-    {
-    }
-
     [Fact]
     public async Task CreateAsync_CreatesInitialVersion()
     {

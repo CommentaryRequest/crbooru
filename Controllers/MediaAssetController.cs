@@ -6,20 +6,13 @@ using CRbooru.Services;
 namespace CRbooru.Controllers;
 
 [Route("media_assets")]
-public class MediaAssetController : Controller
+public class MediaAssetController(MediaAssetService service, IWebHostEnvironment webHostEnv) : Controller
 {
-    private readonly MediaAssetService _service;
-    private readonly IWebHostEnvironment _webHostEnv;
-
-    public MediaAssetController(MediaAssetService service, IWebHostEnvironment webHostEnv)
-    {
-        _service = service;
-        _webHostEnv = webHostEnv;
-    }
+    private readonly IWebHostEnvironment _webHostEnv = webHostEnv;
 
     public async Task<IActionResult> Index(int page = 1, int limit = PaginatedViewModel.DEFAULT_PAGE_LIMIT)
     {
-        var response = await _service.Query()
+        var response = await service.Query()
             .ToResponsePageAsync(page, limit);
         var model = new MediaAssetListViewModel {
             MediaAssets = response.Items,
@@ -31,7 +24,7 @@ public class MediaAssetController : Controller
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Show(int id)
     {
-        var mediaAsset = await _service.Get(id);
+        var mediaAsset = await service.Get(id);
         if (mediaAsset == null) {
             return NotFound();
         }

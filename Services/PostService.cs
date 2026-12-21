@@ -7,26 +7,16 @@ using CRbooru.Models.ViewModels;
 
 namespace CRbooru.Services;
 
-public class PostService
+public class PostService(
+    CRbooruContext context,
+    PostVersionService versions,
+    PostUpdateService update,
+    PoolUpdateService poolUpdate,
+    UserService users)
 {
-    private readonly CRbooruContext _context;
-    private readonly PostVersionService _versions;
-    private readonly PostUpdateService _postUpdate;
-    private readonly PoolUpdateService _poolUpdate;
-    private readonly UserService _users;
-
-    public PostService(CRbooruContext context, PostVersionService versions, PostUpdateService postUpdate, PoolUpdateService poolUpdate, UserService users)
-    {
-        _context = context;
-        _versions = versions;
-        _postUpdate = postUpdate;
-        _poolUpdate = poolUpdate;
-        _users = users;
-    }
-
     public IQueryable<Post> Query()
     {
-        return _context.Posts
+        return context.Posts
             .AsSplitQuery()
             .Include(p => p.Tags.OrderBy(tag => tag.Name))
             .Include(p => p.MediaAsset)
@@ -37,7 +27,7 @@ public class PostService
 
     public IQueryable<Post> QueryFamily()
     {
-        return _context.Posts
+        return context.Posts
             .AsSplitQuery()
             .Include(p => p.Tags.OrderBy(tag => tag.Name))
             .Include(p => p.MediaAsset)
@@ -182,7 +172,7 @@ public class PostService
         // Update the post
         PostUpdateResult postUpdate;
         try {
-            postUpdate = await _postUpdate.UpdateTags(post, TagParser.SplitTags(form.TagString));
+            postUpdate = await update.UpdateTags(post, TagParser.SplitTags(form.TagString));
         } catch (TagValidationException exc) {
             return ServiceResult.Fail(ServiceStatus.Invalid, $"Tag validation failed: {exc.Message}");
         }
@@ -191,12 +181,12 @@ public class PostService
             post.ParentId = null;
         }
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
-        await _poolUpdate.UpdatePostPoolsAsync(editor, post.Id, postUpdate.PoolUpdate);
+        await poolUpdate.UpdatePostPoolsAsync(editor, post.Id, postUpdate.PoolUpdate);
 
         // Create a new post version
-        await _versions.Add(
+        await versions.Add(
             new PostVersion(
                 post.Id,
                 editor.Id,
@@ -215,14 +205,14 @@ public class PostService
 
     public async Task UpdateImplicationsAsync(TagImplication implication)
     {
-        var user = await _users.GetSystemUserAsync();
+        var user = await users.GetSystemUserAsync();
         var antecedent = implication.Antecedent;
         var consequent = implication.Consequent;
 
         var query = Query().Where(p => p.Tags.Contains(antecedent));
         await foreach (var post in query.AsAsyncEnumerable()) {
-            var diff = await _postUpdate.UpdateTags(post, [consequent.Name], []);
-            await _versions.Add(
+            var diff = await update.UpdateTags(post, [consequent.Name], []);
+            await versions.Add(
                 new PostVersion(
                     post.Id,
                     user.Id,

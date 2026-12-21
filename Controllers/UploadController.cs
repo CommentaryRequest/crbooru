@@ -8,22 +8,12 @@ using CRbooru.Models.ViewModels;
 namespace CRbooru.Controllers;
 
 [Route("uploads")]
-public class UploadController : Controller
+public class UploadController(UploadService service, UserService users, PostService posts)
+    : Controller
 {
-    private readonly UploadService _service;
-    private readonly UserService _users;
-    private readonly PostService _posts;
-
-    public UploadController(UploadService service, UserService users, PostService posts)
-    {
-        _service = service;
-        _users = users;
-        _posts = posts;
-    }
-    
     public async Task<IActionResult> Index(int? userId, int page = 1, int limit = PaginatedViewModel.DEFAULT_PAGE_LIMIT)
     {
-        var currentUser = await _users.GetCurrentUser(User);
+        var currentUser = await users.GetCurrentUser(User);
         if (currentUser == null) {
             return RedirectToAction("Login", "User");
         }
@@ -36,7 +26,7 @@ public class UploadController : Controller
             return Forbid();
         }
 
-        var query = _service.Query();
+        var query = service.Query();
         if (userId != null) {
             query = query.Where(u => u.Uploader.Id == userId);
         }
@@ -56,7 +46,7 @@ public class UploadController : Controller
     [HttpGet("new")]
     public async Task<IActionResult> ShowCreate()
     {
-        var currentUser = await _users.GetCurrentUser(User);
+        var currentUser = await users.GetCurrentUser(User);
         if (currentUser == null) {
             return RedirectToAction("Login", "User");
         }
@@ -67,12 +57,12 @@ public class UploadController : Controller
     [HttpPost("new")]
     public async Task<IActionResult> Create(UploadFormModel model)
     {
-        var currentUser = await _users.GetCurrentUser(User);
+        var currentUser = await users.GetCurrentUser(User);
         if (currentUser == null) {
             return RedirectToAction("Login", "User");
         }
 
-        var upload = await _service.CreateAsync(currentUser, model.Files);
+        var upload = await service.CreateAsync(currentUser, model.Files);
         if (upload.Status == UploadStatus.Success) {
             return RedirectToAction("Show", new { id = upload.Id });
         }
@@ -84,12 +74,12 @@ public class UploadController : Controller
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Show(int id)
     {
-        var currentUser = await _users.GetCurrentUser(this.User);
+        var currentUser = await users.GetCurrentUser(this.User);
         if (currentUser == null) {
             return RedirectToAction("Login", "User");
         }
 
-        var upload = await _service.Get(id);
+        var upload = await service.Get(id);
         if (upload == null) {
             return NotFound();
         }
@@ -99,7 +89,7 @@ public class UploadController : Controller
         }
 
         if (upload.UploadMediaAssets.Count == 1) {
-            var existingPost = await _posts.ByMediaAsset(upload.UploadMediaAssets[0].MediaAssetId);
+            var existingPost = await posts.ByMediaAsset(upload.UploadMediaAssets[0].MediaAssetId);
             if (existingPost != null) {
                 TempData["Information"] = $"Duplicate of post #{existingPost.Id}";
                 return RedirectToAction("Show", "Post", new { id = existingPost.Id });
@@ -120,12 +110,12 @@ public class UploadController : Controller
     [HttpGet("{uploadId:int}/{mediaAssetId:int}")]
     public async Task<IActionResult> ShowSingle(int uploadId, int mediaAssetId)
     {
-        var currentUser = await _users.GetCurrentUser(this.User);
+        var currentUser = await users.GetCurrentUser(this.User);
         if (currentUser == null) {
             return RedirectToAction("Login", "User");
         }
 
-        var upload = await _service.Get(uploadId);
+        var upload = await service.Get(uploadId);
         if (upload == null) {
             return NotFound();
         }
@@ -139,7 +129,7 @@ public class UploadController : Controller
             return NotFound();
         }
 
-        var existingPost = await _posts.ByMediaAsset(uploadMediaAsset.MediaAssetId);
+        var existingPost = await posts.ByMediaAsset(uploadMediaAsset.MediaAssetId);
         if (existingPost != null) {
             TempData["Information"] = $"Duplicate of post #{existingPost.Id}";
             return RedirectToAction("Show", "Post", new { id = existingPost.Id });

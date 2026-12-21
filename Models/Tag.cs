@@ -11,21 +11,13 @@ public enum TagCategory : byte
     Meta = 5
 }
 
-public class Tag
+public class Tag(string name, int postCount, TagCategory category, bool isDeprecated)
 {
     public int Id { get; init; }
-    public string Name { get; init; }
-    public int PostCount { get; set; }
-    public TagCategory Category { get; set; }
-    public bool IsDeprecated { get; init; }
-
-    public Tag(string name, int postCount, TagCategory category, bool isDeprecated)
-    {
-        Name = name;
-        PostCount = postCount;
-        Category = category;
-        IsDeprecated = isDeprecated;
-    }
+    public string Name { get; init; } = name;
+    public int PostCount { get; set; } = postCount;
+    public TagCategory Category { get; set; } = category;
+    public bool IsDeprecated { get; init; } = isDeprecated;
 
     public string DisplayName()
     {

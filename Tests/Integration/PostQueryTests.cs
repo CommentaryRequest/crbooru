@@ -6,14 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CRbooru.Tests.Integration;
 
-public class PostQueryTests
-    : DatabaseLifetime,
-      IClassFixture<CustomWebApplicationFactory<Program>>
+public class PostQueryTests(CustomWebApplicationFactory<Program> factory) : DatabaseLifetime(factory),
+    IClassFixture<CustomWebApplicationFactory<Program>>
 {
-    public PostQueryTests(CustomWebApplicationFactory<Program> factory) : base(factory)
-    {
-    }
-
     private async Task<User> createUserAsync(UserService users, string name)
     {
         var user = ModelCreator.CreateUser(name, UserRole.Member);

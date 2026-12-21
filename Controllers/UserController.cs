@@ -11,28 +11,18 @@ using CRbooru.Models.ViewModels;
 namespace CRbooru.Controllers;
 
 [Route("users")]
-public class UserController : Controller
+public class UserController(
+    UserService service,
+    PostService posts,
+    PostVersionService postVersions,
+    PoolVersionService poolVersions,
+    ArtistCommentaryVersionService artistCommentaryVersions,
+    IPasswordHasher<User> passwordHasher)
+    : Controller
 {
-    private readonly UserService _service;
-    private readonly PostService _posts;
-    private readonly PostVersionService _postVersions;
-    private readonly PoolVersionService _poolVersions;
-    private readonly ArtistCommentaryVersionService _artistCommentaryVersions;
-    private readonly IPasswordHasher<User> _passwordHasher;
-
-    public UserController(UserService service, PostService posts, PostVersionService postVersions, PoolVersionService poolVersions, ArtistCommentaryVersionService artistCommentaryVersions, IPasswordHasher<User> passwordHasher)
-    {
-        _service = service;
-        _posts = posts;
-        _postVersions = postVersions;
-        _poolVersions = poolVersions;
-        _artistCommentaryVersions = artistCommentaryVersions;
-        _passwordHasher = passwordHasher;
-    }
-
     public async Task<IActionResult> Index(int page = 1, int limit = PaginatedViewModel.DEFAULT_PAGE_LIMIT)
     {
-        var response = await _service.Query()
+        var response = await service.Query()
             .ToResponsePageAsync(page, limit);
         var model = new UserListViewModel {
             Users = response.Items,
@@ -44,18 +34,18 @@ public class UserController : Controller
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Show(int id)
     {
-        var user = await _service.Get(id);
+        var user = await service.Get(id);
         if (user == null) {
             return NotFound();
         }
 
         var model = new UserViewModel {
             User = user,
-            PostCount = _posts.ByUser(id).Count(),
-            PostChangeCount = _postVersions.Query(null, id).Count(),
-            PoolChangeCount = _poolVersions.Query(null, id).Count(),
-            CommentaryChangeCount = _artistCommentaryVersions.Query(null, id).Count(),
-            RecentPosts = _posts.ByUser(id).OrderByDescending(p => p.Id).Take(6).ToList()
+            PostCount = posts.ByUser(id).Count(),
+            PostChangeCount = postVersions.Query(null, id).Count(),
+            PoolChangeCount = poolVersions.Query(null, id).Count(),
+            CommentaryChangeCount = artistCommentaryVersions.Query(null, id).Count(),
+            RecentPosts = posts.ByUser(id).OrderByDescending(p => p.Id).Take(6).ToList()
         };
 
         // Specifying view name explicitly for Profile endpoint
@@ -94,7 +84,7 @@ public class UserController : Controller
         formModel.Username = formModel.Username.Trim();
 
         // Does the user exist?
-        var user = await _service.ByName(formModel.Username);
+        var user = await service.ByName(formModel.Username);
         if (user == null) {
             Response.StatusCode = 400;
             TempData["Error"] = "User does not exist";
@@ -109,7 +99,7 @@ public class UserController : Controller
         }
 
         // Is the password correct?
-        var result = _passwordHasher.VerifyHashedPassword(
+        var result = passwordHasher.VerifyHashedPassword(
             user,
             user.PasswordHash,
             formModel.Password);
@@ -158,7 +148,7 @@ public class UserController : Controller
         formModel.Username = formModel.Username.Trim();
         
         // Is the username taken?
-        if (await _service.ByName(formModel.Username) != null) {
+        if (await service.ByName(formModel.Username) != null) {
             Response.StatusCode = 400;
             TempData["Error"] = "Name is already taken";
             return View();
@@ -182,10 +172,10 @@ public class UserController : Controller
         // Create a new user
         var user = new User() {
             Name = formModel.Username,
-            Role = _service.Any() ? UserRole.Member : UserRole.Admin
+            Role = service.Any() ? UserRole.Member : UserRole.Admin
         };
-        user.PasswordHash = _passwordHasher.HashPassword(user, formModel.Password);
-        await _service.Add(user);
+        user.PasswordHash = passwordHasher.HashPassword(user, formModel.Password);
+        await service.Add(user);
 
         // Log the user in
         var claims = new List<Claim>
