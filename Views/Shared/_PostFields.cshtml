@@ -1,9 +1,9 @@
 @model CRbooru.Models.FormModels.PostFormModel
 <label for="source">Source</label>
-<input type="text" name="source" value="@Model.Source">
+<input type="text" name="source" value="@Model.Source" id="source">
 <p></p>
 <label for="parent">Parent</label>
-<input type="number" name="parent" value="@Model.Parent">
+<input type="number" name="parent" value="@Model.Parent" id="parent">
 <p></p>
 <label asp-for="Rating"></label>
 <select asp-for="Rating" asp-items="Html.GetEnumSelectList<PostRating>()">
