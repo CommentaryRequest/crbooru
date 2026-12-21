@@ -23,7 +23,9 @@ public class Post
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
     public ArtistCommentary? Commentary { get; init; }
 
+#pragma warning disable CS8618
     private Post()
+#pragma warning restore CS8618
     {
     }
 
