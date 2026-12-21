@@ -6,7 +6,7 @@ namespace CRbooru.Logical;
 
 public static class MediaFileProcessor
 {
-    public static readonly string[] SUPPORTED_FILE_TYPES = [
+    private static readonly string[] SupportedFileTypes = [
         "png", "jpg", "webp", "avif", "gif", "jpeg"
     ];
 
@@ -22,7 +22,7 @@ public static class MediaFileProcessor
     {
         // Check if it's a supported file type
         string extension = Path.GetExtension(fileStream.Name).ToLowerInvariant()[1..];
-        if (!SUPPORTED_FILE_TYPES.Contains(extension)) {
+        if (!SupportedFileTypes.Contains(extension)) {
             throw new InvalidOperationException("Unsupported file type");
         }
 
