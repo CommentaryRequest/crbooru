@@ -3,12 +3,7 @@ using System.Text;
 
 namespace CRbooru.Logical;
 
-public class TagValidationException : Exception
-{
-    public TagValidationException(string message) : base(message)
-    {
-    }
-}
+public class TagValidationException(string message) : Exception(message);
 
 public enum MetaTagType
 {
@@ -84,7 +79,7 @@ public static class TagParser
     public static string[] SplitTags(string? tagString)
     {
         if (tagString == null) {
-            return new string[]{};
+            return [];
         }
         return tagString.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     }
