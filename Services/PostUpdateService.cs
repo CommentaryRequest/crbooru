@@ -30,14 +30,12 @@ public class PostUpdateService
     private readonly CRbooruContext _context;
     private readonly TagService _tags;
     private readonly TagImplicationService _tagImplications;
-    private readonly ILogger<PostUpdateService> _logger;
-
-    public PostUpdateService(CRbooruContext context, TagService tags, TagImplicationService tagImplications, UserService _users, ILogger<PostUpdateService> logger)
+    
+    public PostUpdateService(CRbooruContext context, TagService tags, TagImplicationService tagImplications)
     {
         _context = context;
         _tags = tags;
         _tagImplications = tagImplications;
-        _logger = logger;
     }
 
     private MetaTagResult applyMetaTags(Post post, IEnumerable<string> tagList)
@@ -138,7 +136,6 @@ public class PostUpdateService
                 if (!canRemove) {
                     removedTags.Remove(tag);
                     removedTagNames = removedTagNames.Where(n => n != tag.Name);
-                    continue;
                 }
             }
         }
