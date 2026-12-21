@@ -13,11 +13,11 @@ public enum TagCategory : byte
 
 public class Tag
 {
-    public int Id { get; private set; }
-    public string Name { get; private set; }
+    public int Id { get; init; }
+    public string Name { get; init; }
     public int PostCount { get; set; }
     public TagCategory Category { get; set; }
-    public bool IsDeprecated { get; set; }
+    public bool IsDeprecated { get; init; }
 
     public Tag(string name, int postCount, TagCategory category, bool isDeprecated)
     {
