@@ -17,12 +17,11 @@ public abstract class DatabaseLifetime(CustomWebApplicationFactory<Program> fact
         var db = scope.ServiceProvider.GetRequiredService<CRbooruContext>();
         await db.Database.EnsureDeletedAsync();
         await db.Database.EnsureCreatedAsync();
-
     }
 
     public Task DisposeAsync() => Task.CompletedTask;
 
-    protected T GetService<T>(IServiceScope scope) where T : notnull => scope.ServiceProvider.GetRequiredService<T>();
+    public static T GetService<T>(IServiceScope scope) where T : notnull => scope.ServiceProvider.GetRequiredService<T>();
 
     protected async Task CreateSystemUser(IServiceScope scope)
     {

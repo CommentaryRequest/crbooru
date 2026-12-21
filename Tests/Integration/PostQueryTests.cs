@@ -21,25 +21,26 @@ public class PostQueryTests
         return user;
     }
 
-    private async Task<Post> createPostAsync(
-        PostService posts,
-        MediaAssetService mediaAssets,
+    private async Task<Post> createPostAsync(IServiceScope scope,
         User uploader,
         string tags = "1girl",
         PostRating rating = PostRating.General,
         string? source = null,
         int? parent = null)
     {
+        var postCreate = GetService<PostCreateService>(scope);
+        
         var asset = ModelCreator.CreateDummyMediaAsset();
-        await mediaAssets.AddAsync(asset);
+        var upload = await ModelCreator.CreateUpload(scope, uploader, asset);
 
-        return await posts.CreateAsync(uploader, new PostFormModel {
-            UploadMediaAssetId = asset.Id,
+        return (await postCreate.CreateAsync(uploader, new NewPostFormModel {
+            UploadId = upload.Id,
+            UploadMediaAssetId = upload.UploadMediaAssets[0].Id,
             Rating = rating,
             Source = source,
             TagString = tags,
             Parent = parent
-        });
+        })).Value!;
     }
 
     private static async Task<(List<int> Ids, int Limit)> searchAsync(
@@ -56,15 +57,16 @@ public class PostQueryTests
     public async Task QuerySearchAsync_NoTerms_ReturnsAllPostsInDescendingIdOrder()
     {
         using var scope = CreateScope();
+        var postCreate = GetService<PostCreateService>(scope);
         var posts = GetService<PostService>(scope);
         var users = GetService<UserService>(scope);
         var mediaAssets = GetService<MediaAssetService>(scope);
 
         var user = await createUserAsync(users, "SearchUser");
 
-        var post1 = await createPostAsync(posts, mediaAssets, user);
-        var post2 = await createPostAsync(posts, mediaAssets, user);
-        var post3 = await createPostAsync(posts, mediaAssets, user);
+        var post1 = await createPostAsync(scope, user);
+        var post2 = await createPostAsync(scope, user);
+        var post3 = await createPostAsync(scope, user);
 
         var (ids, limit) = await searchAsync(posts);
 
@@ -78,15 +80,12 @@ public class PostQueryTests
         using var scope = CreateScope();
         var posts = GetService<PostService>(scope);
         var users = GetService<UserService>(scope);
-        var mediaAssets = GetService<MediaAssetService>(scope);
 
         var user = await createUserAsync(users, "SearchUser");
 
-        var matching = await createPostAsync(
-            posts, mediaAssets, user, "touhou cirno 1girl");
-        await createPostAsync(posts, mediaAssets, user, "touhou reimu 1girl");
-        var excluded = await createPostAsync(
-            posts, mediaAssets, user, "vocaloid miku 1girl");
+        var matching = await createPostAsync(scope, user, tags: "touhou cirno 1girl");
+        await createPostAsync(scope, user, tags: "touhou reimu 1girl");
+        var excluded = await createPostAsync(scope, user, tags: "vocaloid miku 1girl");
 
         var (ids, _) = await searchAsync(
             posts,
@@ -116,14 +115,11 @@ public class PostQueryTests
         using var scope = CreateScope();
         var posts = GetService<PostService>(scope);
         var users = GetService<UserService>(scope);
-        var mediaAssets = GetService<MediaAssetService>(scope);
 
         var user = await createUserAsync(users, "SearchUser");
 
-        var general = await createPostAsync(
-            posts, mediaAssets, user, rating: PostRating.General);
-        var explicitPost = await createPostAsync(
-            posts, mediaAssets, user, rating: PostRating.Explicit);
+        var general = await createPostAsync(scope, user, rating: PostRating.General);
+        var explicitPost = await createPostAsync(scope, user, rating: PostRating.Explicit);
 
         var (ids, _) = await searchAsync(
             posts,
@@ -145,13 +141,12 @@ public class PostQueryTests
         using var scope = CreateScope();
         var posts = GetService<PostService>(scope);
         var users = GetService<UserService>(scope);
-        var mediaAssets = GetService<MediaAssetService>(scope);
 
         var user = await createUserAsync(users, "SearchUser");
 
-        var post1 = await createPostAsync(posts, mediaAssets, user);
-        var post2 = await createPostAsync(posts, mediaAssets, user);
-        var post3 = await createPostAsync(posts, mediaAssets, user);
+        var post1 = await createPostAsync(scope, user);
+        var post2 = await createPostAsync(scope, user);
+        var post3 = await createPostAsync(scope, user);
 
         var (ids, _) = await searchAsync(
             posts,
@@ -174,14 +169,13 @@ public class PostQueryTests
         using var scope = CreateScope();
         var posts = GetService<PostService>(scope);
         var users = GetService<UserService>(scope);
-        var mediaAssets = GetService<MediaAssetService>(scope);
 
         var user = await createUserAsync(users, "SearchUser");
 
-        var post1 = await createPostAsync(posts, mediaAssets, user);
-        var post2 = await createPostAsync(posts, mediaAssets, user);
-        var post3 = await createPostAsync(posts, mediaAssets, user);
-        var post4 = await createPostAsync(posts, mediaAssets, user);
+        var post1 = await createPostAsync(scope, user);
+        var post2 = await createPostAsync(scope, user);
+        var post3 = await createPostAsync(scope, user);
+        var post4 = await createPostAsync(scope, user);
 
         var range = $"{post2.Id}..{post3.Id}";
 
@@ -207,13 +201,12 @@ public class PostQueryTests
         using var scope = CreateScope();
         var posts = GetService<PostService>(scope);
         var users = GetService<UserService>(scope);
-        var mediaAssets = GetService<MediaAssetService>(scope);
 
         var user1 = await createUserAsync(users, "SearchUser1");
         var user2 = await createUserAsync(users, "SearchUser2");
 
-        var post1 = await createPostAsync(posts, mediaAssets, user1);
-        await createPostAsync(posts, mediaAssets, user2);
+        var post1 = await createPostAsync(scope, user1);
+        await createPostAsync(scope, user2);
 
         var (ids, _) = await searchAsync(
             posts,
@@ -234,12 +227,11 @@ public class PostQueryTests
         using var scope = CreateScope();
         var posts = GetService<PostService>(scope);
         var users = GetService<UserService>(scope);
-        var mediaAssets = GetService<MediaAssetService>(scope);
 
         var user = await createUserAsync(users, "SearchUser");
 
-        var post1 = await createPostAsync(posts, mediaAssets, user);
-        var post2 = await createPostAsync(posts, mediaAssets, user);
+        var post1 = await createPostAsync(scope, user);
+        var post2 = await createPostAsync(scope, user);
 
         var (ids, limit) = await searchAsync(
             posts,
@@ -255,14 +247,12 @@ public class PostQueryTests
         using var scope = CreateScope();
         var posts = GetService<PostService>(scope);
         var users = GetService<UserService>(scope);
-        var mediaAssets = GetService<MediaAssetService>(scope);
 
         var user = await createUserAsync(users, "SearchUser");
 
-        var parent = await createPostAsync(posts, mediaAssets, user);
-        var child = await createPostAsync(
-            posts, mediaAssets, user, parent: parent.Id);
-        var unrelated = await createPostAsync(posts, mediaAssets, user);
+        var parent = await createPostAsync(scope, user);
+        var child = await createPostAsync(scope, user, parent: parent.Id);
+        var unrelated = await createPostAsync(scope, user);
 
         var (ids, _) = await searchAsync(
             posts,
@@ -287,13 +277,11 @@ public class PostQueryTests
         using var scope = CreateScope();
         var posts = GetService<PostService>(scope);
         var users = GetService<UserService>(scope);
-        var mediaAssets = GetService<MediaAssetService>(scope);
 
         var user = await createUserAsync(users, "SearchUser");
 
-        var parent = await createPostAsync(posts, mediaAssets, user);
-        var child = await createPostAsync(
-            posts, mediaAssets, user, parent: parent.Id);
+        var parent = await createPostAsync(scope, user);
+        var child = await createPostAsync(scope, user, parent: parent.Id);
 
         var (ids, _) = await searchAsync(
             posts,
@@ -315,13 +303,11 @@ public class PostQueryTests
         using var scope = CreateScope();
         var posts = GetService<PostService>(scope);
         var users = GetService<UserService>(scope);
-        var mediaAssets = GetService<MediaAssetService>(scope);
 
         var user = await createUserAsync(users, "SearchUser");
 
-        var parent = await createPostAsync(posts, mediaAssets, user);
-        var child = await createPostAsync(
-            posts, mediaAssets, user, parent: parent.Id);
+        var parent = await createPostAsync(scope, user);
+        var child = await createPostAsync(scope, user, parent: parent.Id);
 
         var (ids, _) = await searchAsync(
             posts,
@@ -342,12 +328,11 @@ public class PostQueryTests
         using var scope = CreateScope();
         var posts = GetService<PostService>(scope);
         var users = GetService<UserService>(scope);
-        var mediaAssets = GetService<MediaAssetService>(scope);
 
         var user = await createUserAsync(users, "SearchUser");
 
-        var post1 = await createPostAsync(posts, mediaAssets, user);
-        var post2 = await createPostAsync(posts, mediaAssets, user);
+        var post1 = await createPostAsync(scope, user);
+        var post2 = await createPostAsync(scope, user);
 
         var (ids, _) = await searchAsync(
             posts,

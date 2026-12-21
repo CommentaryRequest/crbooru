@@ -77,8 +77,17 @@ public class TagImplicationTests
         db.Posts.Add(post);
         await postUpdate.UpdateTags(post, ["solo"], []);
 
-        var implication1 = await tagImplications.AddAsync(tags.ElementAt(1), tags.ElementAt(0)); // imply solo -> 1girl
-        var implication2 = await tagImplications.AddAsync(tags.ElementAt(0), tags.ElementAt(2)); // imply 1girl -> blonde_hair
+        var result1 = await tagImplications.AddAsync(tags.ElementAt(1), tags.ElementAt(0)); // imply solo -> 1girl
+        var implication1 = result1.Value;
+        
+        var result2 = await tagImplications.AddAsync(tags.ElementAt(0), tags.ElementAt(2)); // imply 1girl -> blonde_hair
+        var implication2 = result2.Value;
+        
+        Assert.True(result1.Success);
+        Assert.True(result2.Success);
+        Assert.NotNull(implication1);
+        Assert.NotNull(implication2);
+        
         await posts.UpdateImplicationsAsync(implication1);
         await posts.UpdateImplicationsAsync(implication2);
 

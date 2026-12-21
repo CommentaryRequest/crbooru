@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using CRbooru.Data;
 using CRbooru.Models;
 
 namespace CRbooru.Tests;
@@ -31,5 +32,27 @@ public static class ModelCreator
     public static Post CreatePost(User uploader, PostRating rating, string? source, int? parentId)
     {
         return new Post(uploader, CreateDummyMediaAsset(), rating, source, parentId);
+    }
+
+    public static UploadMediaAsset CreateUploadMediaAsset(MediaAsset asset)
+    {
+        return new UploadMediaAsset {
+            MediaAsset = asset
+        };
+    }
+
+    public static async Task<Upload> CreateUpload(IServiceScope scope, User uploader, MediaAsset asset)
+    {
+        var db = DatabaseLifetime.GetService<CRbooruContext>(scope);
+        
+        var upload = new Upload {
+            Uploader = uploader,
+            Status = UploadStatus.Success,
+            UploadMediaAssets = [CreateUploadMediaAsset(asset)]
+        };
+        await db.Uploads.AddAsync(upload);
+        await db.SaveChangesAsync();
+        
+        return upload;
     }
 }

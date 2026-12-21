@@ -1,11 +1,11 @@
 using CRbooru.Data;
-using CRbooru.Models;
-using CRbooru.Services;
 using CRbooru.Logical;
+using CRbooru.Models;
 using CRbooru.Models.FormModels;
-using Microsoft.AspNetCore.Components.Forms;
+using CRbooru.Services;
+using Xunit.Abstractions;
 
-namespace CRbooru.Tests.Unit.Services;
+namespace CRbooru.Tests.Integration;
 
 public class PostTests
     : DatabaseLifetime,
@@ -20,72 +20,78 @@ public class PostTests
     {
         using var scope = CreateScope();
         var mediaAssets = GetService<MediaAssetService>(scope);
-        var posts = GetService<PostService>(scope);
+        var postCreate = GetService<PostCreateService>(scope);
         var users = GetService<UserService>(scope);
-
-        var asset = ModelCreator.CreateDummyMediaAsset();
-        await mediaAssets.AddAsync(asset);
 
         var user = ModelCreator.CreateUser("NewUser", UserRole.Member);
         await users.Add(user);
+        
+        var upload = await ModelCreator.CreateUpload(scope, user, ModelCreator.CreateDummyMediaAsset());
 
-        var formModel = new PostFormModel {
-            UploadMediaAssetId = asset.Id,
+        var formModel = new NewPostFormModel {
+            UploadId = upload.Id,
+            UploadMediaAssetId = upload.UploadMediaAssets[0].Id,
             Source = "https://example.com",
             Rating = PostRating.General,
             TagString = "art:bkub copy:touhou char:cirno 1girl solo meta:highres"
         };
 
-        var post = await posts.CreateAsync(user, formModel);
+        var result = await postCreate.CreateAsync(user, formModel);
+        var post = result.Value;
 
+        Assert.True(result.Success);
+        Assert.NotNull(post);
         Assert.Equal(user.Id, post.Uploader.Id);
-        Assert.Equal(asset.Id, post.MediaAsset.Id);
+        Assert.Equal(upload.UploadMediaAssets[0].MediaAssetId, post.MediaAsset.Id);
         Assert.Equal(PostRating.General, post.Rating);
         Assert.Equal("https://example.com", post.Source);
         Assert.Null(post.ParentId);
     }
 
     [Fact]
-    public async Task CreateAsync_MissingMediaAsset_Throws()
+    public async Task CreateAsync_MissingUploadMediaAsset_Fails()
     {
         using var scope = CreateScope();
-        var posts = GetService<PostService>(scope);
+        var postCreate = GetService<PostCreateService>(scope);
         var users = GetService<UserService>(scope);
 
         var user = ModelCreator.CreateUser("NewUser", UserRole.Member);
         await users.Add(user);
 
-        var formModel = new PostFormModel {
-            UploadMediaAssetId = 1,
+        var upload = await ModelCreator.CreateUpload(scope, user, ModelCreator.CreateDummyMediaAsset());
+
+        var formModel = new NewPostFormModel {
+            UploadId = upload.Id,
+            UploadMediaAssetId = 2,
             Rating = PostRating.General,
             TagString = "1girl"
         };
 
-        await Assert.ThrowsAsync<ArgumentException>(async () => await posts.CreateAsync(user, formModel));
+        var result = await postCreate.CreateAsync(user, formModel);
+        Assert.False(result.Success);
     }
 
     [Fact]
-    public async Task CreateAsync_InvalidParent_Throws()
+    public async Task CreateAsync_InvalidParent_Fails()
     {
         using var scope = CreateScope();
-        var posts = GetService<PostService>(scope);
+        var postCreate = GetService<PostCreateService>(scope);
         var users = GetService<UserService>(scope);
-        var mediaAssets = GetService<MediaAssetService>(scope);
 
         var user = ModelCreator.CreateUser("NewUser", UserRole.Member);
         await users.Add(user);
+        
+        var upload = await ModelCreator.CreateUpload(scope, user, ModelCreator.CreateDummyMediaAsset());
 
-        var asset = ModelCreator.CreateDummyMediaAsset();
-        await mediaAssets.AddAsync(asset);
-
-        var formModel = new PostFormModel {
-            UploadMediaAssetId = asset.Id,
+        var formModel = new NewPostFormModel {
+            UploadMediaAssetId = upload.UploadMediaAssets[0].Id,
             Rating = PostRating.General,
             TagString = "1girl",
             Parent = 20
         };
 
-        await Assert.ThrowsAsync<ArgumentException>(async () => await posts.CreateAsync(user, formModel));
+        var result = await postCreate.CreateAsync(user, formModel);
+        Assert.False(result.Success);
     }
 
     [Fact]
@@ -93,34 +99,39 @@ public class PostTests
     {
         using var scope = CreateScope();
         var db = GetService<CRbooruContext>(scope);
+        var postCreate = GetService<PostCreateService>(scope);
         var posts = GetService<PostService>(scope);
         var users = GetService<UserService>(scope);
-        var mediaAssets = GetService<MediaAssetService>(scope);
         var postVersions = GetService<PostVersionService>(scope);
 
         var user = ModelCreator.CreateUser("NewUser", UserRole.Member);
         await users.Add(user);
 
-        var asset1 = ModelCreator.CreateDummyMediaAsset();
-        await mediaAssets.AddAsync(asset1);
+        var upload1 = await ModelCreator.CreateUpload(scope, user, ModelCreator.CreateDummyMediaAsset());
+        var upload2 = await ModelCreator.CreateUpload(scope, user, ModelCreator.CreateDummyMediaAsset());
 
-        var asset2 = ModelCreator.CreateDummyMediaAsset();
-        await mediaAssets.AddAsync(asset2);
-
-        var createForm = new PostFormModel {
-            UploadMediaAssetId = asset1.Id,
+        var createForm = new NewPostFormModel {
+            UploadId = upload1.Id,
+            UploadMediaAssetId = upload1.UploadMediaAssets[0].Id,
             Rating = PostRating.General,
             TagString = "copy:touhou"
         };
-        var post1 = await posts.CreateAsync(user, createForm);
+        var result1 = await postCreate.CreateAsync(user, createForm);
+        var post1 = result1.Value;
+        Assert.True(result1.Success);
+        Assert.NotNull(post1);
 
-        createForm = new PostFormModel {
-            UploadMediaAssetId = asset2.Id,
+        createForm = new NewPostFormModel {
+            UploadId = upload2.Id,
+            UploadMediaAssetId = upload2.UploadMediaAssets[0].Id,
             Rating = PostRating.Sensitive,
             TagString = "copy:original",
             Parent = post1.Id
         };
-        var post2 = await posts.CreateAsync(user, createForm);
+        var result2 = await postCreate.CreateAsync(user, createForm);
+        var post2 = result2.Value;
+        Assert.True(result2.Success);
+        Assert.NotNull(post2);
 
         // Offset the 2nd post's initial version back by like a year
         // so that it definitely doesn't merge
@@ -161,17 +172,15 @@ public class PostTests
     public async Task EditAsync_AddMetaTags_Works()
     {
         using var scope = CreateScope();
-        var db = GetService<CRbooruContext>(scope);
+        var postCreate = GetService<PostCreateService>(scope);
         var posts = GetService<PostService>(scope);
         var users = GetService<UserService>(scope);
-        var mediaAssets = GetService<MediaAssetService>(scope);
-        var postVersions = GetService<PostVersionService>(scope);
         var pools = GetService<PoolService>(scope);
         var poolPosts = GetService<PoolPostService>(scope);
 
         var user = ModelCreator.CreateUser("NewUser", UserRole.Member);
         await users.Add(user);
-
+        
         var poolFormModel = new PoolFormModel {
             Name = "a",
             Description = "",
@@ -179,26 +188,31 @@ public class PostTests
         };
         var pool = await pools.CreateAsync(user, poolFormModel);
 
-        var asset1 = ModelCreator.CreateDummyMediaAsset();
-        await mediaAssets.AddAsync(asset1);
+        var upload1 = await ModelCreator.CreateUpload(scope, user, ModelCreator.CreateDummyMediaAsset());
+        var upload2 = await ModelCreator.CreateUpload(scope, user, ModelCreator.CreateDummyMediaAsset());
 
-        var asset2 = ModelCreator.CreateDummyMediaAsset();
-        await mediaAssets.AddAsync(asset2);
-
-        var createForm = new PostFormModel {
-            UploadMediaAssetId = asset1.Id,
+        var createForm = new NewPostFormModel {
+            UploadId = upload1.Id,
+            UploadMediaAssetId = upload1.UploadMediaAssets[0].Id,
             Rating = PostRating.General,
             TagString = "copy:touhou"
         };
-        var post1 = await posts.CreateAsync(user, createForm);
+        var result1 = await postCreate.CreateAsync(user, createForm);
+        var post1 = result1.Value;
+        Assert.True(result1.Success);
+        Assert.NotNull(post1);
 
-        createForm = new PostFormModel {
-            UploadMediaAssetId = asset2.Id,
+        createForm = new NewPostFormModel {
+            UploadId = upload2.Id,
+            UploadMediaAssetId = upload2.UploadMediaAssets[0].Id,
             Rating = PostRating.General,
             TagString = "copy:original",
             Parent = post1.Id
         };
-        var post2 = await posts.CreateAsync(user, createForm);
+        var result2 = await postCreate.CreateAsync(user, createForm);
+        var post2 = result2.Value;
+        Assert.True(result2.Success);
+        Assert.NotNull(post2);
 
         var editForm = new PostFormModel {
             Rating = PostRating.General,
@@ -219,23 +233,26 @@ public class PostTests
     {
         using var scope = CreateScope();
         var users = GetService<UserService>(scope);
+        var postCreate = GetService<PostCreateService>(scope);
         var posts = GetService<PostService>(scope);
-        var mediaAssets = GetService<MediaAssetService>(scope);
         var tags = GetService<TagService>(scope);
 
         var user = ModelCreator.CreateUser("NewUser", UserRole.Member);
         await users.Add(user);
 
-        var asset = ModelCreator.CreateDummyMediaAsset();
-        await mediaAssets.AddAsync(asset);
+        var upload = await ModelCreator.CreateUpload(scope, user, ModelCreator.CreateDummyMediaAsset());
 
-        var createForm = new PostFormModel {
-            UploadMediaAssetId = asset.Id,
+        var createForm = new NewPostFormModel {
+            UploadId = upload.Id,
+            UploadMediaAssetId = upload.UploadMediaAssets[0].Id,
             Rating = PostRating.General,
             TagString = "1girl"
         };
-        
-        var post = await posts.CreateAsync(user, createForm);
+
+        var result = await postCreate.CreateAsync(user, createForm);
+        var post = result.Value;
+        Assert.True(result.Success);
+        Assert.NotNull(post);
 
         var editForm = new PostFormModel {
             Rating = PostRating.General,
@@ -256,23 +273,26 @@ public class PostTests
     {
         using var scope = CreateScope();
         var users = GetService<UserService>(scope);
+        var postCreate = GetService<PostCreateService>(scope);
         var posts = GetService<PostService>(scope);
-        var mediaAssets = GetService<MediaAssetService>(scope);
         var tags = GetService<TagService>(scope);
 
         var user = ModelCreator.CreateUser("NewUser", UserRole.Member);
         await users.Add(user);
 
-        var asset = ModelCreator.CreateDummyMediaAsset();
-        await mediaAssets.AddAsync(asset);
+        var upload = await ModelCreator.CreateUpload(scope, user, ModelCreator.CreateDummyMediaAsset());
 
-        var createForm = new PostFormModel {
-            UploadMediaAssetId = asset.Id,
+        var createForm = new NewPostFormModel {
+            UploadId = upload.Id,
+            UploadMediaAssetId = upload.UploadMediaAssets[0].Id,
             Rating = PostRating.General,
             TagString = "1girl"
         };
         
-        var post = await posts.CreateAsync(user, createForm);
+        var result = await postCreate.CreateAsync(user, createForm);
+        var post = result.Value;
+        Assert.True(result.Success);
+        Assert.NotNull(post);
 
         var editForm = new PostFormModel {
             Rating = PostRating.General,
