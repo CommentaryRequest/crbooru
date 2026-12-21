@@ -14,7 +14,7 @@ public class Post
     public User Uploader { get; private set; }
     public MediaAsset MediaAsset { get; init; }
     public int MediaAssetId { get; init; }
-    public ICollection<Tag> Tags { get; set; }
+    public ICollection<Tag> Tags { get; set; } = [];
     public PostRating Rating { get; set; }
     public string? Source { get; set; }
     public int? ParentId { get; set; }
