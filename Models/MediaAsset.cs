@@ -15,15 +15,15 @@ public record MediaAssetVariantInfo(string Path, MediaAssetVariantType Effective
 [Index(nameof(Md5), IsUnique = true)]
 public class MediaAsset
 {
-    public int Id { get; private set; }
+    public int Id { get; init; }
     [MaxLength(32)]
-    public string Md5 { get; private set; }
+    public string Md5 { get; init; }
     public string PixelHash { get; private set; }
-    public string FileType { get; private set; }
+    public string FileType { get; init; }
     public long FileSize { get; private set; }
-    public int Width { get; private set; }
-    public int Height { get; private set; }
-    public Post? Post { get; private set; }
+    public int Width { get; init; }
+    public int Height { get; init; }
+    public Post? Post { get; init; }
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
 
     public MediaAsset(string md5, string pixelHash, string fileType, long fileSize, int width, int height)
@@ -56,7 +56,7 @@ public class MediaAsset
             _ => throw new ArgumentOutOfRangeException(nameof(MediaAssetVariantType), variant, null)
         };
         string fileType = variant == MediaAssetVariantType.Original ? FileType : "jpg";
-        string path = Path.Combine(basePath, variantDir, Md5[0..2], Md5[2..4], $"{Md5}.{fileType}");
+        string path = Path.Combine(basePath, variantDir, Md5[..2], Md5[2..4], $"{Md5}.{fileType}");
         return new(path, variant);
     }
 }
