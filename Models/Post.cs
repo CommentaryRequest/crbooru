@@ -23,6 +23,10 @@ public class Post
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
     public ArtistCommentary? Commentary { get; init; }
 
+    private Post()
+    {
+    }
+
     public Post(User uploader, MediaAsset mediaAsset, PostRating rating, string? source, int? parentId)
     {
         Uploader = uploader;

@@ -2,7 +2,8 @@ namespace CRbooru.Models;
 
 public class PostVersion
 {
-    public int Id;
+    // ReSharper disable once UnusedAutoPropertyAccessor.Global
+    public int Id { get; init; }
     public int PostId { get; set; }
     public Post Post { get; set; } = null!;
     public int UserId { get; set; }
