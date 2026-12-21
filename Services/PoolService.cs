@@ -10,15 +10,13 @@ public class PoolService
 {
     private readonly CRbooruContext _context;
     private readonly PostService _posts;
-    private readonly PoolUpdateService _poolUpdate;
     private readonly PoolPostService _poolPosts;
     private readonly PoolVersionService _poolVersions;
 
-    public PoolService(CRbooruContext context, PostService posts, PoolUpdateService poolUpdate, PoolPostService poolPosts, PoolVersionService poolVersions)
+    public PoolService(CRbooruContext context, PostService posts, PoolPostService poolPosts, PoolVersionService poolVersions)
     {
         _context = context;
         _posts = posts;
-        _poolUpdate = poolUpdate;
         _poolPosts = poolPosts;
         _poolVersions = poolVersions;
     }
