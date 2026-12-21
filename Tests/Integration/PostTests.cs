@@ -3,7 +3,6 @@ using CRbooru.Logical;
 using CRbooru.Models;
 using CRbooru.Models.FormModels;
 using CRbooru.Services;
-using Xunit.Abstractions;
 
 namespace CRbooru.Tests.Integration;
 
@@ -19,7 +18,6 @@ public class PostTests
     public async Task CreateAsync_ValidData_CreatesCorrectPost()
     {
         using var scope = CreateScope();
-        var mediaAssets = GetService<MediaAssetService>(scope);
         var postCreate = GetService<PostCreateService>(scope);
         var users = GetService<UserService>(scope);
 

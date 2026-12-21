@@ -5,7 +5,7 @@ namespace CRbooru.Tests.Unit.Logical;
 
 public class PostVersionUndoerTests
 {
-    private readonly List<PostVersion> Versions = new List<PostVersion>() {
+    private readonly List<PostVersion> _versions = new List<PostVersion>() {
         new PostVersion(1, 1, ["1girl", "solo"], [], PostRating.Sensitive, "https://example.com", true, 2, true),
         new PostVersion(1, 1, [], [], PostRating.General, null, false, null, false),
         new PostVersion(1, 1, ["long_hair"], ["solo"], null, null, false, null, false),
@@ -19,7 +19,7 @@ public class PostVersionUndoerTests
         var user = ModelCreator.CreateUser("test", UserRole.Member);
         var post = ModelCreator.CreatePost(user, currentRating, currentSource, currentParent);
 
-        var versions = Versions.Select(p => new PostVersion(p)).ToList();
+        var versions = _versions.Select(p => new PostVersion(p)).ToList();
         for (int i = 0; i < versions.Count; i++) {
             var version = versions[i];
             version.Post = post;

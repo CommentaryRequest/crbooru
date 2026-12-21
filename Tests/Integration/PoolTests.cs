@@ -53,7 +53,7 @@ public class PoolTests
         var user = ModelCreator.CreateUser("NewUser", UserRole.Member);
         await users.Add(user);
 
-        var posts = new List<Post> {};
+        var posts = new List<Post>();
 
         for (var i = 0; i < 4; i++) {
             var post = ModelCreator.CreatePost(user, PostRating.General, null, null);
@@ -87,7 +87,7 @@ public class PoolTests
         var user = ModelCreator.CreateUser("NewUser", UserRole.Member);
         await users.Add(user);
 
-        var posts = new List<Post> {};
+        var posts = new List<Post>();
 
         for (var i = 0; i < 4; i++) {
             var post = ModelCreator.CreatePost(user, PostRating.General, null, null);
@@ -127,7 +127,7 @@ public class PoolTests
         var user = ModelCreator.CreateUser("NewUser", UserRole.Member);
         await users.Add(user);
 
-        var posts = new List<Post> {};
+        var posts = new List<Post>();
 
         for (var i = 0; i < 4; i++) {
             var post = ModelCreator.CreatePost(user, PostRating.General, null, null);
@@ -160,7 +160,6 @@ public class PoolTests
     public async Task UpdateAsync_UpdateNameAndDescription_Works()
     {
         using var scope = CreateScope();
-        var db = GetService<CRbooruContext>(scope);
         var pools = GetService<PoolService>(scope);
         var users = GetService<UserService>(scope);
 
@@ -189,7 +188,6 @@ public class PoolTests
     public async Task UpdateAsync_EmptyName_Throws()
     {
         using var scope = CreateScope();
-        var db = GetService<CRbooruContext>(scope);
         var pools = GetService<PoolService>(scope);
         var users = GetService<UserService>(scope);
 
@@ -223,12 +221,9 @@ public class PoolTests
         var user = ModelCreator.CreateUser("NewUser", UserRole.Member);
         await users.Add(user);
 
-        var posts = new List<Post> {};
-
         for (var i = 0; i < 4; i++) {
             var post = ModelCreator.CreatePost(user, PostRating.General, null, null);
             db.Posts.Add(post);
-            posts.Add(post);
         }
         await db.SaveChangesAsync();
 

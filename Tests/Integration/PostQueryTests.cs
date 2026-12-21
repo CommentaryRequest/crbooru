@@ -57,10 +57,8 @@ public class PostQueryTests
     public async Task QuerySearchAsync_NoTerms_ReturnsAllPostsInDescendingIdOrder()
     {
         using var scope = CreateScope();
-        var postCreate = GetService<PostCreateService>(scope);
         var posts = GetService<PostService>(scope);
         var users = GetService<UserService>(scope);
-        var mediaAssets = GetService<MediaAssetService>(scope);
 
         var user = await createUserAsync(users, "SearchUser");
 

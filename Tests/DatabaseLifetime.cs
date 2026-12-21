@@ -1,7 +1,5 @@
-using CRbooru;
 using CRbooru.Data;
 using CRbooru.Models;
-using Microsoft.EntityFrameworkCore;
 
 namespace CRbooru.Tests;
 

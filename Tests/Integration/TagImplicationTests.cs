@@ -17,7 +17,6 @@ public class TagImplicationTests
     {
         using var scope = CreateScope();
         var tagService = GetService<TagService>(scope);
-        var posts = GetService<PostService>(scope);
         var postUpdate = GetService<PostUpdateService>(scope);
         var tagImplications = GetService<TagImplicationService>(scope);
 

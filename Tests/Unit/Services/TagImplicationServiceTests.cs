@@ -1,4 +1,3 @@
-using CRbooru.Models;
 using CRbooru.Services;
 
 namespace CRbooru.Tests.Unit.Services;
