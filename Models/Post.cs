@@ -1,5 +1,3 @@
-using JetBrains.Annotations;
-
 namespace CRbooru.Models;
 
 public enum PostRating : byte
