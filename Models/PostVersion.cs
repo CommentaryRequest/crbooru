@@ -2,7 +2,7 @@ namespace CRbooru.Models;
 
 public class PostVersion
 {
-    public int Id { get; private set; }
+    public int Id;
     public int PostId { get; set; }
     public Post Post { get; set; } = null!;
     public int UserId { get; set; }
@@ -12,9 +12,9 @@ public class PostVersion
     public string[]? RemovedTags { get; set; }
     public PostRating? NewRating { get; set; }
     public string? NewSource { get; set; }
-    public bool SourceChanged { get; set; } = true;
+    public bool SourceChanged { get; set; }
     public int? NewParent { get; set; }
-    public bool ParentChanged { get; set; } = false;
+    public bool ParentChanged { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public PostVersion(int postId, int userId, string[]? addedTags, string[]? removedTags, PostRating? newRating, string? newSource, bool sourceChanged, int? newParent, bool parentChanged)
