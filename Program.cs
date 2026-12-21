@@ -92,9 +92,6 @@ app.UseStaticFiles(new StaticFileOptions {
     RequestPath = "/images"
 });
 
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
+app.MapControllers().WithStaticAssets();
 
 app.Run();
