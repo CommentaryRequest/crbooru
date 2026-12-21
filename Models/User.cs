@@ -20,12 +20,12 @@ public class User
     public const int MIN_USERNAME_LENGTH = 2;
     public const string SYSTEM_USER_NAME = "CRbooruBot";
 
-    public int Id { get; private set; }
+    public int Id { get; init; }
     [MaxLength(MAX_USERNAME_LENGTH)]
-    public required string Name { get; set; }
+    public required string Name { get; init; }
     public string? PasswordHash { get; set; }
-    public UserRole Role { get; set; }
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public UserRole Role { get; init; }
+    public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
 
     public bool IsPrivileged() => Role >= UserRole.Privileged;
     public bool IsBuilder() => Role >= UserRole.Builder;
