@@ -17,15 +17,7 @@ public record IdRange(int? Min, int? Max);
 
 public class QueryParserException : Exception
 {
-    public QueryParserException() : base()
-    {
-    }
-
     public QueryParserException(string message) : base(message)
-    {
-    }
-
-    public QueryParserException(string message, Exception innerException) : base(message, innerException)
     {
     }
 }
@@ -131,7 +123,6 @@ public static class QueryParser
             if (int.TryParse(value, out int min)) {
                 return new(eq ? min : min + 1, null);
             }
-            return null;
         }
         return null;
     }
