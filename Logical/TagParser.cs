@@ -5,15 +5,7 @@ namespace CRbooru.Logical;
 
 public class TagValidationException : Exception
 {
-    public TagValidationException() : base()
-    {
-    }
-
     public TagValidationException(string message) : base(message)
-    {
-    }
-
-    public TagValidationException(string message, Exception innerException) : base(message, innerException)
     {
     }
 }
@@ -30,7 +22,7 @@ public record MetaTag(MetaTagType Type, string Value);
 
 public static class TagParser
 {
-    private static readonly Dictionary<TagCategory, string[]> CATEGORY_PREFIXES = new() {
+    private static readonly Dictionary<TagCategory, string[]> CategoryPrefixes = new() {
         [TagCategory.General] = ["general:", "gen:"],
         [TagCategory.Artist] = ["artist:", "art:"],
         [TagCategory.Character] = ["character:", "char:"],
@@ -38,14 +30,14 @@ public static class TagParser
         [TagCategory.Meta] = ["meta:"]
     };
 
-    private static readonly Dictionary<string, MetaTagType> META_TAG_PREFIXES = new() {
+    private static readonly Dictionary<string, MetaTagType> MetaTagPrefixes = new() {
         ["rating:"] = MetaTagType.Rating,
         ["source:"] = MetaTagType.Source,
         ["parent:"] = MetaTagType.Parent,
         ["pool:"] = MetaTagType.Pool
     };
 
-    private static readonly Dictionary<char, PostRating> RATING_MAP = new() {
+    private static readonly Dictionary<char, PostRating> RatingMap = new() {
         ['g'] = PostRating.General,
         ['s'] = PostRating.Sensitive,
         ['q'] = PostRating.Questionable,
@@ -99,7 +91,7 @@ public static class TagParser
 
     public static (TagCategory, string)? GetCategoryOverride(string tag)
     {
-        foreach (var (category, prefixes) in CATEGORY_PREFIXES) {
+        foreach (var (category, prefixes) in CategoryPrefixes) {
             var prefix = prefixes.FirstOrDefault(p => tag.StartsWith(p, StringComparison.OrdinalIgnoreCase));
 
             if (prefix == null) {
@@ -113,7 +105,7 @@ public static class TagParser
 
     public static PostRating? ParseRatingValue(string value)
     {
-        if (RATING_MAP.TryGetValue(char.ToLower(value[0]), out PostRating rating)) {
+        if (RatingMap.TryGetValue(char.ToLower(value[0]), out PostRating rating)) {
             return rating;
         }
 
@@ -133,12 +125,12 @@ public static class TagParser
 
     public static MetaTag? ParseMetaTag(string tag)
     {
-        var prefix = META_TAG_PREFIXES.Keys.FirstOrDefault(p => tag.StartsWith(p, StringComparison.OrdinalIgnoreCase));
+        var prefix = MetaTagPrefixes.Keys.FirstOrDefault(p => tag.StartsWith(p, StringComparison.OrdinalIgnoreCase));
         if (prefix == null) {
             return null;
         }
 
-        var type = META_TAG_PREFIXES[prefix];
+        var type = MetaTagPrefixes[prefix];
         var value = tag[prefix.Length..];
         return new MetaTag(type, value);
     }
