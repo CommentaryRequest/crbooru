@@ -40,5 +40,7 @@
     <div id="container">
         @RenderBody()
     </div>
-</body>
+    
+    @await RenderSectionAsync("Scripts", required: false);
+    </body>
 </html>
