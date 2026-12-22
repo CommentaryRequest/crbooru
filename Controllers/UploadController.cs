@@ -11,7 +11,7 @@ namespace CRbooru.Controllers;
 public class UploadController(UploadService service, UserService users, PostService posts)
     : Controller
 {
-    public async Task<IActionResult> Index(int? userId, int page = 1, int limit = PaginatedViewModel.DEFAULT_PAGE_LIMIT)
+    public async Task<IActionResult> Index(int? userId, bool? isPosted, int page = 1, int limit = PaginatedViewModel.DEFAULT_PAGE_LIMIT)
     {
         var currentUser = await users.GetCurrentUser(User);
         if (currentUser == null) {
@@ -31,6 +31,11 @@ public class UploadController(UploadService service, UserService users, PostServ
             query = query.Where(u => u.Uploader.Id == userId);
         }
 
+        if (isPosted != null) {
+            query = query.Where(u =>
+                u.UploadMediaAssets.All(uma => uma.MediaAsset.Post != null) == isPosted.Value);
+        }
+
         var response = await query.ToResponsePageAsync(page, limit);
 
         var model = new UploadListViewModel {
@@ -39,6 +44,7 @@ public class UploadController(UploadService service, UserService users, PostServ
         };
         
         model.SetOptionalRouteValue("userid", userId);
+        model.SetOptionalRouteValue("isposted", isPosted);
         
         return View(model);
     }
