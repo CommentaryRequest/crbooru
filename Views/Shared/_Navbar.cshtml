@@ -1,0 +1,23 @@
+@using Microsoft.AspNetCore.Html
+@{
+    IHtmlContent RenderNavItem(string label, string controller, string action, string[] targetControllers)
+    { 
+        var isSelected = targetControllers.Contains(ViewData["Controller"]); 
+        var classString = isSelected ? "class=nav-selected" : null;
+        var href = Url.Action(action, controller);
+        
+        Func<dynamic, IHtmlContent> template = @<a href="@href" @classString>@label</a>;
+        return template(null!);
+    }
+}
+
+<div id="main-navbar">
+    @if (User.Identity?.IsAuthenticated != true) {
+        @RenderNavItem("Login", "User", "Login", [])
+    } else {
+        @RenderNavItem("My Account", "User", "Profile", [])
+    }
+    @RenderNavItem("Posts", "Post", "Index", ["Post", "Upload", "PostVersion"])
+    @RenderNavItem("Pools", "Pool", "Index", ["Pool", "PoolVersion"])
+    @RenderNavItem("Tags", "Tag", "Index", ["Tag", "TagImplication"])
+</div>

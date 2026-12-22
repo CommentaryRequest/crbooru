@@ -15,16 +15,7 @@
 </head>
 <body>
     <h1 id="site-name"><a asp-controller="FrontPage" asp-action="Index">@Site.Value.Name</a></h1>
-    <div id="main-navbar">
-        @if (User.Identity?.IsAuthenticated != true) {
-            <a asp-controller="User" asp-action="Login">Login</a>
-        } else {
-            <a asp-controller="User" asp-action="Profile">My Account</a>
-        }
-        <a asp-controller="Post" asp-action="Index">Posts</a>
-        <a asp-controller="Pool" asp-action="Index">Pools</a>
-        <a asp-controller="Tag" asp-action="Index">Tags</a>
-    </div>
+    <partial name="_Navbar" />
     @await RenderSectionAsync("SubNavbar", required: false)
 
     @if (TempData.ContainsKey("Error")) {
