@@ -1,0 +1,22 @@
+@{
+    List<SubNavbarItem> items = [
+        new("Listing", "Pool", "Index"),
+        new("New", "Pool", "ShowCreate"),
+        new("Changes", "PoolVersion", "Index")
+    ];
+
+    if (Model is PoolViewModel) {
+        PoolViewModel viewModel = Model;
+        var strPoolId = viewModel.Pool.Id.ToString();
+        items.AddRange(
+            new("Edit", "Pool", "ShowEdit", new Dictionary<string, string> {
+                ["id"] = strPoolId
+            }),
+            new("History", "PoolVersion", "Index", new Dictionary<string, string> {
+                ["poolid"] = strPoolId
+            })
+        );
+    }
+}
+
+<partial name="_SubNavbar" model="@items" />

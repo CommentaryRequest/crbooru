@@ -46,6 +46,10 @@
     var originalDownloadFilename = $"{Model.Post.MediaAsset.Md5}.{Model.Post.MediaAsset.FileType}";
 }
 
+@section SubNavbar {
+    <partial name="_PostSubNavbar" />
+}
+
 <div id="post-view">
     <div id="post-sidebar">
         <div id="search-bar">

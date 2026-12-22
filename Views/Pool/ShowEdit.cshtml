@@ -8,6 +8,10 @@
     };
 }
 
+@section SubNavbar {
+    <partial name="_PoolSubNavbar" />
+}
+
 <h1>Edit Pool</h1>
 <form asp-controller="Pool" asp-action="Edit" asp-route-id="@Model.Id" method="post">
     <partial name="_PoolFields" model="formModel" />

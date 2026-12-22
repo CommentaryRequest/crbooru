@@ -2,6 +2,10 @@
     ViewData["Title"] = "Login";
 }
 
+@section SubNavbar {
+    <partial name="_UserSubNavbar" />
+}
+
 <h1>Login</h1>
 <form asp-controller="User" asp-action="Login" method="post">
     <label for="username">Username</label>

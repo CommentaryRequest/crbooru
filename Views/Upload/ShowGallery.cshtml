@@ -3,6 +3,10 @@
     ViewData["Title"] = "Upload Media Assets";
 }
 
+@section SubNavbar {
+    <partial name="_UploadSubNavbar" />
+}
+
 <h1>Upload</h1>
 <div class="post-list">
     @foreach (var uma in Model.UploadMediaAssets) {

@@ -2,6 +2,10 @@
     ViewData["Title"] = "New Tag Implication";
 }
 
+@section SubNavbar {
+    <partial name="_TagImplicationSubNavbar" />
+}
+
 <h1>New Tag Implication</h1>
 <form asp-controller="TagImplication" asp-action="Create" method="post">
     <label for="antecedent">Antecedent</label>

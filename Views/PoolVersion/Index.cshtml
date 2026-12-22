@@ -3,6 +3,10 @@
     ViewData["Title"] = "Pool Versions";
 }
 
+@section SubNavbar {
+    <partial name="_PoolVersionSubNavbar" />
+}
+
 @if (Model.Pool != null) {
 <h1>Pool History: <a asp-controller="Pool" asp-action="Show" asp-route-id="@Model.Pool.Id">@Model.Pool.Name</a></h1>
 } else if (Model.User != null) {

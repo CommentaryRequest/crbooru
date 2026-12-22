@@ -1,0 +1,9 @@
+@{
+    List<SubNavbarItem> items = [
+        new("Listing", "Post", "Index"),
+        new("Upload", "Post", "Upload"),
+        new("Changes", "PostVersion", "Index")
+    ];
+}
+
+<partial name="_SubNavbar" model="items" />

@@ -1,0 +1,8 @@
+@{
+    List<SubNavbarItem> items = [
+        new("Listing", "TagImplication", "Index"),
+        new("New", "TagImplication", "ShowCreate")
+    ];
+}
+
+<partial name="_SubNavbar" model="@items" />

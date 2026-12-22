@@ -1,0 +1,11 @@
+@{
+    List<SubNavbarItem> items = [
+        new("Listing", "User", "Index")
+    ];
+
+    if (User.Identity?.IsAuthenticated == true) {
+        items.Add(new("Logout", "User", "Logout"));
+    }
+}
+
+<partial name="_SubNavbar" model="@items" />

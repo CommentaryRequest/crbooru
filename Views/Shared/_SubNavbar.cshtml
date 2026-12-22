@@ -1,0 +1,7 @@
+@model List<SubNavbarItem>
+
+<div id="sub-navbar">
+    @foreach (var item in Model) {
+        <a asp-controller="@item.Controller" asp-action="@item.Action" asp-all-route-data="@item.GetRouteValues">@item.Label</a>
+    }
+</div>

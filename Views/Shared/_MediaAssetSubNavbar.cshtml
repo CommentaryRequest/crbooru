@@ -1,0 +1,8 @@
+@{
+    List<SubNavbarItem> items = [
+        new("Listing", "MediaAsset", "Index"),
+        new("Upload", "Upload", "ShowCreate")
+    ];
+}
+
+<partial name="_SubNavbar" model="@items" />

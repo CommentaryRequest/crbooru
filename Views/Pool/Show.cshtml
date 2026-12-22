@@ -2,6 +2,10 @@
     ViewData["Title"] = $"Pool: {Model.Pool.Name}";
 }
 
+@section SubNavbar {
+    <partial name="_PoolSubNavbar" />
+}
+
 <h1>Pool: @Model.Pool.Name @if (Model.Pool.IsDeleted) {<i>(deleted)</i>}</h1>
 <p class="pre-line">@Model.Pool.Description</p>
 

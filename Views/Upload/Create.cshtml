@@ -2,6 +2,10 @@
     ViewData["Title"] = "New Upload";
 }
 
+@section SubNavbar {
+    <partial name="_UploadSubNavbar" />
+}
+
 <h1>New Upload</h1>
 <form asp-controller="Upload" asp-action="Create" method="post" enctype="multipart/form-data">
     <input type="file" name="files" multiple>

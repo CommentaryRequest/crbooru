@@ -1,0 +1,15 @@
+@using System.Security.Claims
+@{
+    List<SubNavbarItem> items = [];
+
+    string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    if (userId != null) {
+        items.Add(new("My Uploads", "Upload", "Index", new Dictionary<string, string> {
+            ["userid"] = userId
+        }));
+    }
+    
+    items.Add(new("Upload", "Upload", "ShowCreate"));
+}
+
+<partial name="_SubNavbar" model="@items" />
