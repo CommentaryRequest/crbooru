@@ -160,3 +160,18 @@ a:hover {
 .pre-line {
     white-space: pre-line;
 }
+
+#main-navbar a, #sub-navbar a {
+    padding-left: 0.5em;
+    padding-right: 0.5em;
+}
+
+#main-navbar, #sub-navbar {
+    padding-top: 0.5em;
+    padding-bottom: 0.5em;
+}
+
+#sub-navbar {
+    background: #d0e3ff;
+    width: 100%;
+}
