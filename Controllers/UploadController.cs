@@ -40,7 +40,8 @@ public class UploadController(UploadService service, UserService users, PostServ
 
         var model = new UploadListViewModel {
             Uploads = response.Items,
-            PaginationInfo = response.PaginationInfo
+            PaginationInfo = response.PaginationInfo,
+            IsPosted = isPosted
         };
         
         model.SetOptionalRouteValue("userid", userId);
