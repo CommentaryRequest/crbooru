@@ -41,7 +41,8 @@ public class UploadController(UploadService service, UserService users, PostServ
         var model = new UploadListViewModel {
             Uploads = response.Items,
             PaginationInfo = response.PaginationInfo,
-            IsPosted = isPosted
+            IsPosted = isPosted,
+            UserId = userId
         };
         
         model.SetOptionalRouteValue("userid", userId);
