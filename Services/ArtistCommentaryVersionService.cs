@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CRbooru.Services;
 
-public class ArtistCommentaryVersionService(CRbooruContext context)
+public class ArtistCommentaryVersionService(CRbooruContext context, ILogger<ArtistCommentaryVersionService> logger)
 {
     private IQueryable<ArtistCommentaryVersion> getCommentaryVersions()
     {
@@ -44,6 +44,7 @@ public class ArtistCommentaryVersionService(CRbooruContext context)
                 version.NewTranslatedTitle == commentary.TranslatedTitle &&
                 version.NewTranslatedDescription == commentary.TranslatedDescription
                 ))) {
+            logger.LogDebug("Attempted to add empty or unchanged artist commentary version to {Commentary}", commentary);
             return;
         }
 
@@ -63,11 +64,14 @@ public class ArtistCommentaryVersionService(CRbooruContext context)
                 lastVersion.NewTranslatedDescription = mergedVersion.NewTranslatedDescription;
                 lastVersion.TranslatedDescriptionChanged = mergedVersion.TranslatedDescriptionChanged;
                 await context.SaveChangesAsync();
+                logger.LogInformation("Merged last artist commentary version for {Commentary}: {LastVersion}", commentary, lastVersion);
                 return;
             }
         }
 
         context.ArtistCommentaryVersions.Add(version);
+        logger.LogInformation("Added artist commentary version for {Commentary}: {Version}", commentary, version);
+
         await context.SaveChangesAsync();
     }
 }
