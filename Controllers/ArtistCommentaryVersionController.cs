@@ -1,6 +1,4 @@
 using CRbooru.Extensions;
-using CRbooru.Logical;
-using CRbooru.Models;
 using CRbooru.Models.ViewModels;
 using CRbooru.Services;
 using Microsoft.AspNetCore.Mvc;
