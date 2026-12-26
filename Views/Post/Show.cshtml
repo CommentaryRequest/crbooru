@@ -1,5 +1,6 @@
 @model CRbooru.Models.ViewModels.PostViewModel
 @using System.Linq
+@using CRbooru.Extensions
 @using CRbooru.Logical
 @{
     var artistTags = Model.Post.Tags.Where(tag => tag.Category == TagCategory.Artist);

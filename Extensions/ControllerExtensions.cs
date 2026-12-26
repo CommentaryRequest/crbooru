@@ -1,7 +1,7 @@
 using CRbooru.Services;
 using Microsoft.AspNetCore.Mvc;
 
-namespace CRbooru.Controllers;
+namespace CRbooru.Extensions;
 
 public static class ControllerExtensions
 {

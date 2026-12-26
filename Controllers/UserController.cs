@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using CRbooru.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authentication;

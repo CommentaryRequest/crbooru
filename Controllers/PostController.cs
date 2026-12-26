@@ -1,3 +1,4 @@
+using CRbooru.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using CRbooru.Services;
 using CRbooru.Logical;

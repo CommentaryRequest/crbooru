@@ -1,7 +1,7 @@
 using CRbooru.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace CRbooru.Logical;
+namespace CRbooru.Extensions;
 
 public static class PaginationExtensions
 {

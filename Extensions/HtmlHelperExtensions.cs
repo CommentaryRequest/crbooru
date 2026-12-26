@@ -1,9 +1,9 @@
-using Microsoft.AspNetCore.Mvc.Rendering;
 using CRbooru.Models;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
-namespace CRbooru.Helpers;
+namespace CRbooru.Extensions;
 
-public static class RazorHelpers
+public static class HtmlHelperExtensions
 {
     public static string MediaAssetSize(this IHtmlHelper _, MediaAsset asset)
     {
