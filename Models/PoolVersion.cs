@@ -26,4 +26,6 @@ public class PoolVersion
         NewDescription = other.NewDescription;
         DescriptionChanged = other.DescriptionChanged;
     }
+    
+    public override string ToString() => $"Pool version #{Id} (updater: {Updater})";
 }
