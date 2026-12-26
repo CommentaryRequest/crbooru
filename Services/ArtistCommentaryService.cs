@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CRbooru.Services;
 
-public class ArtistCommentaryService(CRbooruContext context, PostService posts, ArtistCommentaryVersionService versions)
+public class ArtistCommentaryService(CRbooruContext context, PostService posts, ArtistCommentaryVersionService versions, ILogger<ArtistCommentaryService> logger)
 {
     public IQueryable<ArtistCommentary> Query()
     {
@@ -50,6 +50,8 @@ public class ArtistCommentaryService(CRbooruContext context, PostService posts, 
                 TranslatedDescriptionChanged = true
             };
             await versions.AddAsync(version, true);
+            
+            logger.LogInformation("Created new artist commentary for post #{PostId}: {Commentary}", postId, commentary);
         } else {
             bool originalTitleChanged = commentary.OriginalTitle != originalTitle;
             bool originalDescriptionChanged = commentary.OriginalDescription != originalDescription;
@@ -75,6 +77,8 @@ public class ArtistCommentaryService(CRbooruContext context, PostService posts, 
                 TranslatedDescriptionChanged = translatedDescriptionChanged
             };
             await versions.AddAsync(version);
+            
+            logger.LogInformation("Updated artist commentary for post #{PostId}: {Commentary}", postId, commentary);
         }
 
         await context.SaveChangesAsync();
