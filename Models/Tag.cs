@@ -31,8 +31,5 @@ public class Tag(string name, int postCount, TagCategory category, bool isDeprec
         return string.Join(' ', unqualifiedName.Split("_"));
     }
 
-    public override string ToString()
-    {
-        return $"{Category} Tag #{Id} '{Name}' ({PostCount} posts, depreacted: {IsDeprecated})";
-    }
+    public override string ToString() => $"{Category} Tag #{Id} '{Name}' ({PostCount} posts, depreacted: {IsDeprecated})";
 }
