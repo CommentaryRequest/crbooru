@@ -15,12 +15,9 @@ public class ArtistCommentaryController(ArtistCommentaryService service, UserSer
             return RedirectToAction("Login", "User");
         }
 
-        try {
-            await service.CreateOrUpdateAsync(currentUser, postId, form.OriginalTitle, form.OriginalDescription,
+        var result = await service.CreateOrUpdateAsync(currentUser, postId, form.OriginalTitle, form.OriginalDescription,
                 form.TranslatedTitle, form.TranslatedDescription);
-        } catch (ArtistCommentaryException exc) {
-            TempData["Error"] = exc.Message;
-        }
+        this.SetResultMessage(result);
 
         return RedirectToAction("Show", "Post", new { id = postId });
     }

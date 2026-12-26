@@ -4,13 +4,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CRbooru.Services;
 
-public class ArtistCommentaryException : Exception
-{
-    public ArtistCommentaryException(string message) : base(message)
-    {
-    }
-}
-
 public class ArtistCommentaryService(CRbooruContext context, PostService posts, ArtistCommentaryVersionService versions)
 {
     public IQueryable<ArtistCommentary> Query()
@@ -24,13 +17,13 @@ public class ArtistCommentaryService(CRbooruContext context, PostService posts, 
         return await Query().FirstOrDefaultAsync(c => c.PostId == postId);
     }
     
-    public async Task CreateOrUpdateAsync(User user, int postId, string? originalTitle, string? originalDescription, string? translatedTitle, string? translatedDescription)
+    public async Task<ServiceResult> CreateOrUpdateAsync(User user, int postId, string? originalTitle, string? originalDescription, string? translatedTitle, string? translatedDescription)
     {
         var commentary = await ByPost(postId);
         if (commentary == null) {
             var post = await posts.Get(postId);
             if (post == null) {
-                throw new ArtistCommentaryException($"Post #{postId} does not exist");
+                return ServiceResult.Fail(ServiceStatus.NotFound, $"Post #{postId} does not exist");
             }
 
             commentary = new ArtistCommentary {
@@ -85,5 +78,7 @@ public class ArtistCommentaryService(CRbooruContext context, PostService posts, 
         }
 
         await context.SaveChangesAsync();
+
+        return ServiceResult.Ok();
     }
 }
