@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http;
 using CRbooru.Services;
 using CRbooru.Data;
 using CRbooru.Models;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace CRbooru.Tests.Integration;
 
@@ -25,7 +26,7 @@ public class MediaAssetServiceTests(CustomWebApplicationFactory<Program> factory
         var db = GetService<CRbooruContext>(scope);
 
         var storageOptions = new StorageOptions(tempDir.GetPath("images"));
-        var service = new MediaAssetService(db, storageOptions);
+        var service = new MediaAssetService(db, storageOptions, NullLogger<MediaAssetService>.Instance);
 
         var formFile = createFormFile(FileFixture.GetFixturePath("image.jpg"));
         var asset = await service.CreateFromFile(formFile);
@@ -48,7 +49,7 @@ public class MediaAssetServiceTests(CustomWebApplicationFactory<Program> factory
         var db = GetService<CRbooruContext>(scope);
 
         var storageOptions = new StorageOptions(tempDir.GetPath("images"));
-        var service = new MediaAssetService(db, storageOptions);
+        var service = new MediaAssetService(db, storageOptions, NullLogger<MediaAssetService>.Instance);
 
         var formFile = createFormFile(FileFixture.GetFixturePath("image.jpg"));
         var asset1 = await service.CreateFromFile(formFile);
