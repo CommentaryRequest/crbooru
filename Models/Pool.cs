@@ -27,4 +27,6 @@ public class Pool
 
         return PostIds[currentIndex + 1];
     }
+
+    public override string ToString() => $"Pool #{Id} '{Name}' (post ids: {string.Join(", ", PostIds)}, deleted: {IsDeleted})";
 }

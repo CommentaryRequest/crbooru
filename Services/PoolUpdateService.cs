@@ -4,7 +4,7 @@ using CRbooru.Models;
 
 namespace CRbooru.Services;
 
-public class PoolUpdateService(CRbooruContext context, PoolPostService poolPosts, PoolVersionService poolVersions)
+public class PoolUpdateService(CRbooruContext context, PoolPostService poolPosts, PoolVersionService poolVersions, ILogger<PoolUpdateService> logger)
 {
     private async Task createPoolVersion(User updater, Pool pool)
     {
@@ -26,6 +26,8 @@ public class PoolUpdateService(CRbooruContext context, PoolPostService poolPosts
         await poolPosts.AddPoolPostAsync(pool.Id, postId);
         pool.PostIds.Add(postId);
         await context.SaveChangesAsync();
+        
+        logger.LogInformation("Appended post #{PostId} to the end of {Pool}", postId, pool);
     }
 
     public async Task RemoveAsync(Pool pool, int postId)
@@ -33,6 +35,8 @@ public class PoolUpdateService(CRbooruContext context, PoolPostService poolPosts
         await poolPosts.RemovePoolPostAsync(pool.Id, postId);
         pool.PostIds.Remove(postId);
         await context.SaveChangesAsync();
+
+        logger.LogInformation("Removed post #{PostId} from {Pool}", postId, pool);
     }
 
     public async Task UpdatePostPoolsAsync(User updater, int postId, PoolUpdate update)
@@ -43,6 +47,7 @@ public class PoolUpdateService(CRbooruContext context, PoolPostService poolPosts
                 await RemoveAsync(pool, postId);
                 await createPoolVersion(updater, pool);
             }
+            logger.LogInformation("Cleared pools from post #{PostId}", postId);
             return;
         }
 
