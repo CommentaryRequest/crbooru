@@ -14,11 +14,6 @@ public class PoolVersionService(CRbooruContext context)
             .Include(v => v.Pool);
     }
 
-    public async Task<PoolVersion?> Get(int id)
-    {
-        return await getPoolVersions().FirstOrDefaultAsync(v => v.Id == id);
-    }
-
     public IQueryable<PoolVersion> Query(int? poolId, int? updaterId)
     {
         IQueryable<PoolVersion> query = getPoolVersions();
