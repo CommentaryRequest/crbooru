@@ -1,4 +1,5 @@
 using CRbooru.Data;
+using CRbooru.Extensions;
 using CRbooru.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,7 +24,9 @@ public class ArtistCommentaryService(CRbooruContext context, PostService posts, 
         if (commentary == null) {
             var post = await posts.Get(postId);
             if (post == null) {
-                return ServiceResult.Fail(ServiceStatus.NotFound, $"Post #{postId} does not exist");
+                var result = ServiceResult.Fail(ServiceStatus.NotFound, $"Post #{postId} does not exist");
+                logger.LogServiceResult(result, "Create artist commentary");
+                return result;
             }
 
             commentary = new ArtistCommentary {

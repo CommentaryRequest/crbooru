@@ -24,7 +24,7 @@ public class ServiceResult
         };
     }
 
-    public static ServiceResult Fail(ServiceStatus status, string message)
+    public static ServiceResult Fail(ServiceStatus status, string? message)
     {
         return new ServiceResult {
             Status = status,
