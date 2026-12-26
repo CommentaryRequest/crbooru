@@ -18,4 +18,6 @@ public class ArtistCommentary
     public bool HasOriginal() => HasOriginalTitle() || HasOriginalDescription();
     public bool HasTranslated() => HasTranslatedTitle() || HasTranslatedDescription();
     public bool Empty() => !HasOriginal() && !HasTranslated();
+
+    public override string ToString() => $"Artist commentary #{Id} (original title: '{OriginalTitle}'; original description: '{OriginalDescription}'; translated title: '{TranslatedTitle}'; translated description: '{TranslatedDescription}')";
 }
