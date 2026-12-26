@@ -41,4 +41,6 @@ public class ArtistCommentaryVersion
         !OriginalDescriptionChanged &&
         !TranslatedTitleChanged &&
         !TranslatedDescriptionChanged;
+    
+    public override string ToString() => $"Artist commentary version #{Id} (updater: {Updater})";
 }
