@@ -10,7 +10,8 @@ public class PoolService(
     CRbooruContext context,
     PostService posts,
     PoolPostService poolPosts,
-    PoolVersionService poolVersions)
+    PoolVersionService poolVersions,
+    ILogger<PoolService> logger)
 {
     private static void validatePoolName(PoolFormModel form)
     {
@@ -66,7 +67,9 @@ public class PoolService(
             DescriptionChanged = true
         };
         await poolVersions.AddAsync(version);
-
+        
+        logger.LogInformation("Created pool {Pool} by {Creator}", pool, creator);
+        
         return pool;
     }
 
@@ -87,9 +90,9 @@ public class PoolService(
         validatePoolName(form);
 
         var postIds = await ValidatePostList(PostListParser.ParsePostList(form.PostIds));
-        var removedPostIds = pool.PostIds.Except(postIds);
-        var addedPostIds = postIds.Except(pool.PostIds).Except(removedPostIds);
-
+        var removedPostIds = pool.PostIds.Except(postIds).ToList();
+        var addedPostIds = postIds.Except(pool.PostIds).Except(removedPostIds).ToList();
+        
         foreach (var postId in removedPostIds) {
             await poolPosts.RemovePoolPostAsync(pool.Id, postId);
         }
@@ -113,6 +116,8 @@ public class PoolService(
         pool.Name = form.Name;
         pool.Description = form.Description;
         pool.PostIds = postIds;
+        
+        logger.LogInformation("Updated {Pool} by {Updater}", pool, updater);
 
         await context.SaveChangesAsync();
     }
