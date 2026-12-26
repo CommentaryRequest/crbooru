@@ -46,8 +46,10 @@ public class MediaAsset(string md5, string pixelHash, string fileType, long file
             MediaAssetVariantType.Thumbnail => "thumb",
             _ => throw new ArgumentOutOfRangeException(nameof(MediaAssetVariantType), variant, null)
         };
-        string fileType = variant == MediaAssetVariantType.Original ? FileType : "jpg";
-        string path = Path.Combine(basePath, variantDir, Md5[..2], Md5[2..4], $"{Md5}.{fileType}");
+        var fileType = variant == MediaAssetVariantType.Original ? FileType : "jpg";
+        var path = Path.Combine(basePath, variantDir, Md5[..2], Md5[2..4], $"{Md5}.{fileType}");
         return new(path, variant);
     }
+    
+    public override string ToString() => $"Media asset #{Id} (md5={Md5}; pixel hash={PixelHash}; {Width}x{Height} {FileSize} bytes {FileType})";
 }

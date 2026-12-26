@@ -5,7 +5,7 @@ using CRbooru.Logical;
 
 namespace CRbooru.Services;
 
-public class MediaAssetService(CRbooruContext context, StorageOptions storageOptions)
+public class MediaAssetService(CRbooruContext context, StorageOptions storageOptions, ILogger<MediaAssetService> logger)
 {
     public ValueTask<MediaAsset?> Get(int id)
     {
@@ -23,30 +23,29 @@ public class MediaAssetService(CRbooruContext context, StorageOptions storageOpt
             .OrderByDescending(p => p.Id);
     }
 
-    public async Task AddAsync(MediaAsset asset)
-    {
-        context.MediaAssets.Add(asset);
-        await context.SaveChangesAsync();
-    }
-
     public async Task<MediaAsset> CreateFromFile(IFormFile file)
     {
         var tempPath = Path.GetTempFileName() + Path.GetExtension(file.FileName);
         await using (var stream = new FileStream(tempPath, FileMode.Create)) {
             await file.CopyToAsync(stream);
         }
-
+        
+        logger.LogDebug("Processing file {FileName} ({Length} bytes, type: {ContentType})", file.FileName, file.Length, file.ContentType);
+        
         try {
             await using var stream = File.OpenRead(tempPath);
             var md5 = MediaFileProcessor.ComputeFileMd5(stream);
             var assetByMd5 = await ByMd5(md5);
             if (assetByMd5 != null) {
+                logger.LogDebug("Asset already exists: {MediaAsset}", assetByMd5);
                 return assetByMd5;
             }
 
             var mediaAsset = MediaFileProcessor.ProcessFile(stream, storageOptions.ImagesPath);
             context.MediaAssets.Add(mediaAsset);
             await context.SaveChangesAsync();
+            logger.LogInformation("Created new media asset: {MediaAsset}", mediaAsset);
+
             return mediaAsset;
         } finally {
             File.Delete(tempPath);
