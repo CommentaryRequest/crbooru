@@ -11,11 +11,18 @@
     <tr>
         <th>Antecedent</th>
         <th>Consequent</th>
+        <th>Actions</th>
     </tr>
     @foreach (var implication in Model.TagImplications) {
     <tr>
         <td><partial name="_TagLink" model="implication.Antecedent" /></td>
         <td><partial name="_TagLink" model="implication.Consequent" /></td>
+        <td>
+            <form asp-controller="TagImplication" asp-action="Remove" method="post">
+                <input type="hidden" name="id" value="@implication.Id">
+                <input type="submit" value="Remove">
+            </form>
+        </td>
     </tr>
     }
 </table>

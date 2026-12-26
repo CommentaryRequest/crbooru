@@ -72,4 +72,27 @@ public class TagImplicationController(TagImplicationService service, UserService
         TempData["Information"] = $"Implied '{form.Antecedent}' to '{form.Consequent}'";
         return RedirectToAction("Index");
     }
+
+    [HttpPost("remove")]
+    public async Task<IActionResult> Remove(int id)
+    {
+        var currentUser = await users.GetCurrentUser(User);
+        if (currentUser == null) {
+            return RedirectToAction("Login", "User");
+        }
+
+        if (!currentUser.IsAdmin()) {
+            return Forbid();
+        }
+
+        var implication = await service.GetAsync(id);
+        if (implication == null) {
+            return BadRequest();
+        }
+        
+        await service.RemoveAsync(implication);
+
+        TempData["Information"] = $"Tag implication '{implication.Antecedent.Name}' -> '{implication.Consequent.Name}' removed";
+        return RedirectToAction("Index");
+    }
 }

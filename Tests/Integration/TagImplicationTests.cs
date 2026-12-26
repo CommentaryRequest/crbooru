@@ -1,6 +1,7 @@
 using CRbooru.Models;
 using CRbooru.Services;
 using CRbooru.Data;
+using Microsoft.AspNetCore.Authorization.Infrastructure;
 
 namespace CRbooru.Tests.Integration;
 
@@ -87,5 +88,38 @@ public class TagImplicationTests(CustomWebApplicationFactory<Program> factory) :
 
         Assert.Contains(tags.ElementAt(0), post.Tags);
         Assert.Contains(tags.ElementAt(2), post.Tags);
+    }
+
+    [Fact]
+    public async Task AddTags_RemovedImplication_DoesNotAddImpliedTags()
+    {
+        using var scope = CreateScope();
+        var db = GetService<CRbooruContext>(scope);
+        var tagService = GetService<TagService>(scope);
+        var postUpdate = GetService<PostUpdateService>(scope);
+        var tagImplications = GetService<TagImplicationService>(scope);
+
+        await CreateSystemUser(scope);
+        var user = ModelCreator.CreateUser("test", UserRole.Member);
+        var tags = await tagService.ResolveTags(["1girl", "solo"]);
+        var post = ModelCreator.CreatePost(user, PostRating.General, null, null);
+        db.Posts.Add(post);
+
+        var result = await tagImplications.AddAsync(tags.ElementAt(0), tags.ElementAt(1)); // imply 1girl -> solo
+        var implication = result.Value;
+        
+        Assert.True(result.Success);
+        Assert.NotNull(implication);
+
+        await postUpdate.UpdateTags(post, ["1girl"], []);
+        Assert.Contains(tags.ElementAt(0), post.Tags);
+        Assert.Contains(tags.ElementAt(1), post.Tags);
+
+        await tagImplications.RemoveAsync(implication); // unimply 1girl -> solo
+
+        await postUpdate.UpdateTags(post, [], ["1girl", "solo"]);
+        await postUpdate.UpdateTags(post, ["1girl"], []);
+        Assert.Contains(tags.ElementAt(0), post.Tags);
+        Assert.DoesNotContain(tags.ElementAt(1), post.Tags);
     }
 }

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using CRbooru.Data;
 using CRbooru.Models;
+using SQLitePCL;
 
 namespace CRbooru.Services;
 
@@ -22,6 +23,11 @@ public class TagImplicationService(CRbooruContext context, TagService tags)
     public async Task<List<TagImplication>> ByConsequent(int id)
     {
         return await Query().Where(t => t.ConsequentId == id).ToListAsync();
+    }
+
+    public async Task<TagImplication?> GetAsync(int id)
+    {
+        return await Query().FirstOrDefaultAsync(t => t.Id == id);
     }
 
     public async Task<bool> HasLoopedImplications(Tag antecedent, Tag consequent)
@@ -86,5 +92,11 @@ public class TagImplicationService(CRbooruContext context, TagService tags)
         var antecedent = tags1.ElementAt(0);
         var consequent = tags1.ElementAt(1);
         return await AddAsync(antecedent, consequent);
+    }
+
+    public async Task RemoveAsync(TagImplication implication)
+    {
+        context.TagImplications.Remove(implication);
+        await context.SaveChangesAsync();
     }
 }
