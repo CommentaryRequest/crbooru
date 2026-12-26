@@ -31,4 +31,6 @@ public class User
     public bool IsBuilder() => Role >= UserRole.Builder;
     public bool IsModerator() => Role >= UserRole.Moderator;
     public bool IsAdmin() => Role == UserRole.Admin;
+
+    public override string ToString() => $"User #{Id} {Name} (role: {Role})";
 }
