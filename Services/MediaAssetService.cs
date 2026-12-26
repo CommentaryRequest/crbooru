@@ -41,7 +41,7 @@ public class MediaAssetService(CRbooruContext context, StorageOptions storageOpt
                 return assetByMd5;
             }
 
-            var mediaAsset = MediaFileProcessor.ProcessFile(stream, storageOptions.ImagesPath);
+            var mediaAsset = MediaFileProcessor.ProcessFile(stream, storageOptions.ImagesPath, logger);
             context.MediaAssets.Add(mediaAsset);
             await context.SaveChangesAsync();
             logger.LogInformation("Created new media asset: {MediaAsset}", mediaAsset);
