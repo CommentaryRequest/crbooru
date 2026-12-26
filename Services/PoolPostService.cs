@@ -4,7 +4,7 @@ using CRbooru.Models;
 
 namespace CRbooru.Services;
 
-public class PoolPostService(CRbooruContext context)
+public class PoolPostService(CRbooruContext context, ILogger<PoolPostService> logger)
 {
     public async Task AddPoolPostAsync(int poolId, int postId)
     {
@@ -13,14 +13,19 @@ public class PoolPostService(CRbooruContext context)
             PostId = postId
         });
         await context.SaveChangesAsync();
+        
+        logger.LogInformation("Added post #{PostId} to pool #{PoolId}", postId, poolId);
     }
 
     public async Task RemovePoolPostAsync(int poolId, int postId)
     {
-        await context.PoolPosts
+        var deleted = await context.PoolPosts
             .Where(p => p.PoolId == poolId && p.PostId == postId)
             .ExecuteDeleteAsync();
-        await context.SaveChangesAsync();
+
+        if (deleted > 0) {
+            logger.LogInformation("Removed post #{PostId} from pool #{PoolId}", postId, poolId);
+        }
     }
 
     public async Task<List<Pool>> GetPostPools(int postId)
