@@ -25,7 +25,7 @@ public class Tag(string name, int postCount, TagCategory category, bool isDeprec
     {
         var pattern = $"{Regex.Escape("(")}.*{Regex.Escape(")")}";
         var unqualifiedName = Regex.Replace(Name, pattern, "");
-        return string.Join(' ', unqualifiedName.Split("_"));
+        return string.Join(' ', unqualifiedName.Split("_", StringSplitOptions.RemoveEmptyEntries));
     }
 
     public override string ToString() => $"{Category} Tag #{Id} '{Name}' ({PostCount} posts, depreacted: {IsDeprecated})";
