@@ -19,10 +19,7 @@ public class Tag(string name, int postCount, TagCategory category, bool isDeprec
     public TagCategory Category { get; set; } = category;
     public bool IsDeprecated { get; init; } = isDeprecated;
 
-    public string DisplayName()
-    {
-        return string.Join(' ', Name.Split("_"));
-    }
+    public string DisplayName() => string.Join(' ', Name.Split("_"));
 
     public string UnqualifiedDisplayName()
     {
