@@ -5,7 +5,7 @@ using CRbooru.Logical;
 
 namespace CRbooru.Services;
 
-public class PoolVersionService(CRbooruContext context)
+public class PoolVersionService(CRbooruContext context, Logger<PoolVersionService> logger)
 {
     private IQueryable<PoolVersion> getPoolVersions()
     {
@@ -44,6 +44,7 @@ public class PoolVersionService(CRbooruContext context)
             version.NewName == null &&
             !version.DescriptionChanged &&
             version.NewState == pool.PostIds) {
+            logger.LogDebug("Attempted to add empty or unchanged pool version to {Pool}", pool);
             return;
         }
 
@@ -58,11 +59,14 @@ public class PoolVersionService(CRbooruContext context)
                 lastVersion.NewDescription = mergedVersion.NewDescription;
                 lastVersion.DescriptionChanged = mergedVersion.DescriptionChanged;
                 await context.SaveChangesAsync();
+                logger.LogInformation("Merged last pool version for {Pool}: {LastVersion}", pool, lastVersion);
                 return;
             }
         }
 
         context.PoolVersions.Add(version);
+        logger.LogInformation("Added pool version for {Pool}: {Version}", pool, version);        
+
         await context.SaveChangesAsync();
     }
 }
