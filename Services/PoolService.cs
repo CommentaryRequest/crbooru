@@ -25,11 +25,6 @@ public class PoolService(
             .OrderByDescending(p => p.Id);
     }
 
-    public async Task<List<Pool>> ListAsync()
-    {
-        return await context.Pools.OrderByDescending(p => p.Id).ToListAsync();
-    }
-
     public async Task<Pool?> GetAsync(int id)
     {
         return await context.Pools.FirstOrDefaultAsync(p => p.Id == id);
