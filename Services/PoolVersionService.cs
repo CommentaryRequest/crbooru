@@ -5,7 +5,7 @@ using CRbooru.Logical;
 
 namespace CRbooru.Services;
 
-public class PoolVersionService(CRbooruContext context, Logger<PoolVersionService> logger)
+public class PoolVersionService(CRbooruContext context, ILogger<PoolVersionService> logger)
 {
     private IQueryable<PoolVersion> getPoolVersions()
     {
