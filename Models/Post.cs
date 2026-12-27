@@ -38,4 +38,6 @@ public class Post
         Source = source;
         ParentId = parentId;
     }
+
+    public override string ToString() => $"Post #{Id} (uploader: {Uploader}; asset: {MediaAsset}; {Tags.Count} tags; rating: {Rating}; source: {Source ?? "<none>"}; parent: post #{(ParentId == null ? "<none>" : ParentId)})";
 }

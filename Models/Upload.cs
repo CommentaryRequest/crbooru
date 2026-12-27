@@ -15,4 +15,6 @@ public class Upload
     public List<UploadMediaAsset> UploadMediaAssets { get; set; } = new();
     public string? StatusMessage { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public override string ToString() => $"Upload #{Id} (uploader: {Uploader}; {Status}; {UploadMediaAssets.Count} assets; message={StatusMessage})";
 }
