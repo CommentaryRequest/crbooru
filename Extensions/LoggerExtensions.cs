@@ -13,9 +13,9 @@ public static class LoggerExtensions
             }
 
             if (result.Message == null) {
-                logger.LogError("{Operation} failed ({Status})", operation, result.Status);
+                logger.LogDebug("{Operation} failed ({Status})", operation, result.Status);
             } else {
-                logger.LogError("{Operation} failed ({Status}): {Message}", operation, result.Status, result.Message);
+                logger.LogDebug("{Operation} failed ({Status}): {Message}", operation, result.Status, result.Message);
             }
         }
 
