@@ -50,7 +50,7 @@ public class ArtistCommentaryVersionService(CRbooruContext context, ILogger<Arti
 
         var versions = await List(commentary.Id, null);
         if (versions.Any()) {
-            var lastVersion = versions[^1];
+            var lastVersion = versions[0];
             if (lastVersion.UpdaterId == version.UpdaterId &&
                 DateTime.UtcNow - lastVersion.CreatedAt < TimeSpan.FromHours(1)) {
                 ArtistCommentaryVersion mergedVersion =
