@@ -7,4 +7,6 @@ public class TagImplication
     public int AntecedentId { get; init; }
     public Tag Consequent { get; init; } = null!;
     public int ConsequentId { get; init; }
+
+    public override string ToString() => $"Tag Implication #{Id} {Antecedent.Name} -> {Consequent.Name}";
 }
