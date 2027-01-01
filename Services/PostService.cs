@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using CRbooru.Data;
+using CRbooru.Extensions;
 using CRbooru.Models;
 using CRbooru.Logical;
 using CRbooru.Models.FormModels;
@@ -12,7 +13,8 @@ public class PostService(
     PostVersionService versions,
     PostUpdateService update,
     PoolUpdateService poolUpdate,
-    UserService users)
+    UserService users,
+    ILogger<PostService> logger)
 {
     public IQueryable<Post> Query()
     {
@@ -160,9 +162,9 @@ public class PostService(
 
     public async Task<ServiceResult> EditAsync(User editor, Post post, PostFormModel form)
     {
-        PostRating? oldRating = post.Rating;
-        string? oldSource = post.Source;
-        int? oldParent = post.ParentId;
+        var oldRating = post.Rating;
+        var oldSource = post.Source;
+        var oldParent = post.ParentId;
 
         // Apply form fields
         post.Rating = form.Rating;
@@ -174,7 +176,9 @@ public class PostService(
         try {
             postUpdate = await update.UpdateTags(post, TagParser.SplitTags(form.TagString));
         } catch (TagValidationException exc) {
-            return ServiceResult.Fail(ServiceStatus.Invalid, $"Tag validation failed: {exc.Message}");
+            var result = ServiceResult.Fail(ServiceStatus.Invalid, $"Tag validation failed: {exc.Message}");
+            logger.LogServiceResult(result, "Edit post");
+            return result;
         }
 
         if (post.ParentId == post.Id) {
@@ -199,6 +203,8 @@ public class PostService(
                 oldParent != post.ParentId
             )
         );
+        
+        logger.LogInformation("Edited {Post} by {User}", post, editor);
 
         return ServiceResult.Ok(PostNoticeBuilder.BuildPostNotice(postUpdate.TagDiff.NewTags));
     }
@@ -222,5 +228,7 @@ public class PostService(
                 )
             );
         }
+        
+        logger.LogInformation("Updated posts for tag implication {TagImplication}", implication);
     }
 }
